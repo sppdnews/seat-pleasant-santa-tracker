@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Santa Run Tracker — City of Seat Pleasant</title>
+  <title>SPPD Santa Run Tracker — City of Seat Pleasant</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -144,8 +144,8 @@
 </head>
 <body class="relative select-none">
 
-  <!-- Interactive Seat Pleasant City Map Container -->
-  <div id="map" role="region" aria-label="Interactive Map of Seat Pleasant City Limits"></div>
+  <!-- Interactive Seat Pleasant Map Container -->
+  <div id="map" role="region" aria-label="Interactive Map of Seat Pleasant"></div>
 
   <!-- Frosted Window Vignette -->
   <div id="frost-vignette" aria-hidden="true"></div>
@@ -153,22 +153,27 @@
   <!-- Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- TOP OVERLAY: Clean Title, Dec 23 Countdown & Controls -->
+  <!-- TOP OVERLAY: SPPD Santa Logo, Title, Dec 23 Countdown & Controls -->
   <div class="absolute top-3 left-3 right-3 z-[500] pointer-events-none flex flex-col gap-2 max-w-6xl mx-auto">
-    <div class="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+    <div class="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-2.5 shadow-2xl flex flex-wrap items-center justify-between gap-3">
       
-      <!-- Title Only -->
-      <div>
+      <!-- SPPD Santa Badge Logo + Title -->
+      <div class="flex items-center gap-3">
+        <img
+          src="sppd-logo-santa.jpg"
+          alt="Seat Pleasant Police Department Santa Patch"
+          class="w-12 h-12 sm:w-14 sm:h-14 object-contain rounded-xl bg-black/80 p-0.5 border border-amber-400/50 shadow-lg shrink-0"
+        />
         <h1 class="font-christmas text-2xl sm:text-4xl text-white tracking-wide leading-tight">
-          Santa Run Tracker
+          SPPD Santa Run Tracker
         </h1>
       </div>
 
-      <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM EST) -->
+      <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM) -->
       <div class="flex items-center gap-2 bg-slate-900/90 border border-sky-400/30 rounded-xl px-3 py-1.5" aria-label="Event Countdown">
         <div class="text-right mr-1 hidden sm:block">
           <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Launch Countdown</div>
-          <div class="text-xs text-slate-300 font-semibold">Dec 23 &bull; 6:00 PM EST</div>
+          <div class="text-xs text-slate-300 font-semibold">Dec 23 &bull; 6:00 PM</div>
         </div>
         <div class="flex items-center gap-1.5 text-center font-mono">
           <div class="bg-slate-950 px-2 py-1 rounded border border-slate-800">
@@ -190,7 +195,7 @@
         </div>
       </div>
 
-      <!-- Public Quick Action Toggles (Holiday Radio & City Limits buttons removed) -->
+      <!-- Public Quick Action Toggles -->
       <div class="flex flex-wrap items-center gap-1.5">
         <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">
           ✨ Motion: On
@@ -280,7 +285,7 @@
     <div class="bg-slate-900 border border-sky-400/40 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h2 id="modal-title" class="text-base font-extrabold text-white">🎅 Seat Pleasant Santa Tracker — Staff Control Center</h2>
+          <h2 id="modal-title" class="text-base font-extrabold text-white">🎅 SPPD Santa Run Tracker — Staff Control Center</h2>
           <p class="text-xs text-slate-400">Private staff view (<code class="text-sky-300">?staff=1</code>). Residents never see these tools.</p>
         </div>
         <button onclick="toggleSetupModal()" aria-label="Close Staff Setup" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
@@ -291,7 +296,7 @@
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
           <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. MyGeotab Live Cruiser GPS Connection (Event Day)</h3>
           <p class="text-xs text-slate-300">
-            When Geotab goes live on December 23, Santa's sleigh marker will automatically appear inside the Seat Pleasant city limits and hide the North Pole minimap.
+            When Geotab goes live on December 23, Santa's sleigh marker will automatically appear in Seat Pleasant and hide the North Pole minimap.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="input-geotab-url" type="text" placeholder="https://sppd-santa.your-domain.workers.dev" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
@@ -322,7 +327,7 @@
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
           <h3 class="font-bold text-sky-300 uppercase tracking-wider text-xs">3. Public CivicPlus Website Iframe Embed Code</h3>
           <textarea id="embed-code-box" readonly rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-mono text-[11px] text-emerald-300"><div style="width:100%;max-width:1200px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
-  <iframe src="https://YOUR-GITHUB-USERNAME.github.io/seat-pleasant-santa-tracker/" width="100%" height="740" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="Santa Run Tracker"></iframe>
+  <iframe src="https://YOUR-GITHUB-USERNAME.github.io/seat-pleasant-santa-tracker/" width="100%" height="740" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
 </div></textarea>
         </div>
       </div>
@@ -372,9 +377,9 @@
     });
 
     // =========================================================================
-    // 3. SEAT PLEASANT MAP & OFFICIAL MUNICIPAL BOUNDARY
+    // 3. SEAT PLEASANT MAP INITIALIZATION (BOUNDARY LINE REMOVED)
     // =========================================================================
-    const SEAT_PLEASANT_CENTER = [38.8958, -76.8998];
+    const SEAT_PLEASANT_CENTER = [38.8942, -76.9015];
 
     const map = L.map('map', {
       center: SEAT_PLEASANT_CENTER,
@@ -393,54 +398,10 @@
 
     map.getPane('tilePane').classList.add('theme-winter-wonderland');
 
-    // Official City of Seat Pleasant, MD Corporate Municipal Boundary
-    const seatPleasantCityLimits = [
-      [38.89885, -76.91142], // NW Corner: Eastern Ave NE (DC Line) & Martin Luther King Jr. Hwy
-      [38.90042, -76.90895], // NE along MLK Jr. Hwy
-      [38.90168, -76.90612], // MLK Jr. Hwy & 63rd Ave
-      [38.90242, -76.90315], // MLK Jr. Hwy & Addison Rd North
-      [38.90278, -76.90045], // MLK Jr. Hwy & 65th Ave
-      [38.90322, -76.89655], // MLK Jr. Hwy & Greig St / 68th Ave
-      [38.90345, -76.89265], // NE Corner: MLK Jr. Hwy & Cabin Branch / 71st Ave
-      [38.90015, -76.89195], // South along eastern border near 71st Ave
-      [38.89812, -76.89025], // East border near Cindy Ln / 70th Pl
-      [38.89535, -76.89055], // East border along 69th Pl / Eastern edge
-      [38.89215, -76.89095], // SE border near 69th Ave
-      [38.88785, -76.89145], // SE Corner at Central Ave (MD-214) & 69th Ave
-      [38.88818, -76.89565], // West along Central Ave (MD-214)
-      [38.88875, -76.90115], // Central Ave & Addison Rd South
-      [38.88918, -76.90412], // SW Corner: Central Ave (MD-214) & Eastern Ave NE (DC Line)
-      [38.89235, -76.90655], // NW along Eastern Ave NE (DC/MD Line)
-      [38.89565, -76.90902], // NW along Eastern Ave NE (DC/MD Line)
-      [38.89885, -76.91142]  // Close polygon at Eastern Ave NE & MLK Jr. Hwy
-    ];
-
-    // Outer Frost Halo around the Official City Limits
-    L.polygon(seatPleasantCityLimits, {
-      color: '#38bdf8',
-      weight: 10,
-      opacity: 0.25,
-      fillColor: '#38bdf8',
-      fillOpacity: 0.05,
-      interactive: false
-    }).addTo(map);
-
-    // Crisp Gold Municipal City Limits Line
-    const cityBoundaryPolygon = L.polygon(seatPleasantCityLimits, {
-      color: '#fbbf24',
-      weight: 3.5,
-      dashArray: '10, 6',
-      opacity: 0.95,
-      fill: false,
-      interactive: false
-    }).addTo(map);
-
-    map.fitBounds(cityBoundaryPolygon.getBounds().pad(0.12), { animate: false });
-
     // =========================================================================
-    // 4. STARTING LOCATION (6011 ADDISON RD) & ENDING LOCATION (5720 ADDISON RD)
+    // 4. STARTING LOCATION (6011 ADDISON RD — SPPD HQ) & ENDING LOCATION (5720 ADDISON RD)
     // =========================================================================
-    let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (Seat Pleasant Police Dept / Santa HQ)
+    let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (SPPD HQ)
     let END_LOCATION   = { lat: 38.89195, lng: -76.90415 }; // 5720 Addison Rd (Seat Pleasant Activity Center)
 
     const startIcon = L.divIcon({
@@ -449,13 +410,13 @@
         <div class="relative flex flex-col items-center">
           <div class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-blue-950 via-slate-950 to-red-950 border-2 border-amber-400 shadow-[0_0_18px_rgba(59,130,246,0.9)] flex items-center gap-1.5 text-[11px] font-extrabold text-white whitespace-nowrap">
             <span>🚓🎅</span>
-            <span>START: Santa HQ (6011 Addison Rd)</span>
+            <span>START: SPPD HQ (6011 Addison Rd)</span>
           </div>
           <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-amber-400"></div>
         </div>
       `,
-      iconSize: [230, 40],
-      iconAnchor: [115, 40]
+      iconSize: [225, 40],
+      iconAnchor: [112.5, 40]
     });
 
     const endIcon = L.divIcon({
@@ -478,7 +439,7 @@
       zIndexOffset: 1500
     }).addTo(map).bindPopup(
       `<div class="p-1.5">
-        <div class="font-extrabold text-amber-300 text-sm">🚓🎅 Starting Location — Santa HQ</div>
+        <div class="font-extrabold text-amber-300 text-sm">🚓🎅 Starting Location — SPPD HQ</div>
         <div class="text-xs text-sky-200 font-semibold mt-0.5">6011 Addison Road, Seat Pleasant, MD 20743</div>
         <div class="text-xs text-slate-300 mt-1">Seat Pleasant Police Department Launch Point</div>
       </div>`
@@ -687,7 +648,7 @@
     }
 
     // =========================================================================
-    // 7. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM EST)
+    // 7. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
     // =========================================================================
     const EVENT_TARGET = new Date('2026-12-23T18:00:00-05:00').getTime();
 
