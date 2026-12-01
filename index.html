@@ -157,7 +157,7 @@
   <div class="absolute top-3 left-3 right-3 z-[500] pointer-events-none flex flex-col gap-2 max-w-6xl mx-auto">
     <div class="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-3">
       
-      <!-- Title Only (Subtitle removed) -->
+      <!-- Title Only -->
       <div>
         <h1 class="font-christmas text-2xl sm:text-4xl text-white tracking-wide leading-tight">
           Santa Run Tracker
@@ -190,19 +190,13 @@
         </div>
       </div>
 
-      <!-- Public Quick Action Toggles -->
+      <!-- Public Quick Action Toggles (Holiday Radio & City Limits buttons removed) -->
       <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btn-audio" onclick="toggleAudio()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600/25 hover:bg-red-600/40 text-red-200 border border-red-400/40 transition flex items-center gap-1.5">
-          <span id="audio-icon" aria-hidden="true">🔇</span> <span id="audio-label">Holiday Radio: Off</span>
-        </button>
         <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">
           ✨ Motion: On
         </button>
         <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition">
           🎄 Street Decor: On
-        </button>
-        <button onclick="centerOnSeatPleasant()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/40 transition">
-          🎯 City Limits
         </button>
       </div>
     </div>
@@ -378,7 +372,7 @@
     });
 
     // =========================================================================
-    // 3. SEAT PLEASANT MAP & OFFICIAL GOOGLE MAPS / CENSUS CITY LIMITS BOUNDARY
+    // 3. SEAT PLEASANT MAP & OFFICIAL MUNICIPAL BOUNDARY
     // =========================================================================
     const SEAT_PLEASANT_CENTER = [38.8958, -76.8998];
 
@@ -400,7 +394,6 @@
     map.getPane('tilePane').classList.add('theme-winter-wonderland');
 
     // Official City of Seat Pleasant, MD Corporate Municipal Boundary
-    // Follows Eastern Ave NE (DC/MD Line), MLK Jr. Hwy (MD-704), Cabin Branch / 71st Ave, Cindy Ln / 69th Pl, and Central Ave (MD-214)
     const seatPleasantCityLimits = [
       [38.89885, -76.91142], // NW Corner: Eastern Ave NE (DC Line) & Martin Luther King Jr. Hwy
       [38.90042, -76.90895], // NE along MLK Jr. Hwy
@@ -443,20 +436,6 @@
     }).addTo(map);
 
     map.fitBounds(cityBoundaryPolygon.getBounds().pad(0.12), { animate: false });
-
-    function centerOnSeatPleasant() {
-      if (liveSantaMarker) {
-        map.flyTo(liveSantaMarker.getLatLng(), 16, {
-          animate: !reduceMotion,
-          duration: reduceMotion ? 0 : 0.8
-        });
-      } else {
-        map.flyToBounds(cityBoundaryPolygon.getBounds().pad(0.12), {
-          animate: !reduceMotion,
-          duration: reduceMotion ? 0 : 0.8
-        });
-      }
-    }
 
     // =========================================================================
     // 4. STARTING LOCATION (6011 ADDISON RD) & ENDING LOCATION (5720 ADDISON RD)
@@ -516,7 +495,6 @@
       </div>`
     );
 
-    // Geocode exact rooftops for 6011 Addison Rd & 5720 Addison Rd on load
     async function verifyStartAndEndRooftops() {
       try {
         const [startRes, endRes] = await Promise.all([
@@ -730,66 +708,7 @@
     setInterval(updateCountdown, 1000);
 
     // =========================================================================
-    // 8. SYNTHESIZED WEB AUDIO API "JINGLE BELLS" HOLIDAY CHIMES
-    // =========================================================================
-    let audioCtx = null;
-    let isPlayingAudio = false;
-    let melodyTimeout = null;
-
-    const jingleMelody = [
-      [659.25, 260], [659.25, 260], [659.25, 520],
-      [659.25, 260], [659.25, 260], [659.25, 520],
-      [659.25, 260], [783.99, 260], [523.25, 380], [587.33, 140], [659.25, 800],
-      [698.46, 260], [698.46, 260], [698.46, 380], [698.46, 140],
-      [698.46, 260], [659.25, 260], [659.25, 260], [659.25, 130], [659.25, 130],
-      [659.25, 260], [587.33, 260], [587.33, 260], [659.25, 260], [587.33, 520], [783.99, 520]
-    ];
-
-    function playChimeNote(freq, durationMs) {
-      if (!audioCtx || !isPlayingAudio) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durationMs / 1000);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + durationMs / 1000);
-    }
-
-    function loopMelody(step = 0) {
-      if (!isPlayingAudio) return;
-      const [freq, dur] = jingleMelody[step];
-      playChimeNote(freq, dur);
-      const nextStep = (step + 1) % jingleMelody.length;
-      const pause = nextStep === 0 ? 1200 : dur + 60;
-      melodyTimeout = setTimeout(() => loopMelody(nextStep), pause);
-    }
-
-    function toggleAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      isPlayingAudio = !isPlayingAudio;
-      const btn = document.getElementById('btn-audio');
-      btn.setAttribute('aria-pressed', String(isPlayingAudio));
-      document.getElementById('audio-icon').textContent = isPlayingAudio ? '🔔' : '🔇';
-      document.getElementById('audio-label').textContent = isPlayingAudio ? 'Holiday Radio: On' : 'Holiday Radio: Off';
-
-      if (isPlayingAudio) {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        loopMelody(0);
-      } else {
-        clearTimeout(melodyTimeout);
-      }
-    }
-
-    // =========================================================================
-    // 9. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
+    // 8. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
     // =========================================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
