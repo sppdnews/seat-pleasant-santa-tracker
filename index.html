@@ -39,14 +39,14 @@
       background: #061326;
     }
 
-    /* Position MapLibre navigation controls cleanly below the header card */
+    /* Position MapLibre navigation controls cleanly below the header & countdown cards */
     .maplibregl-ctrl-top-right {
-      top: 132px !important;
+      top: 138px !important;
       right: 8px !important;
     }
-    @media (min-width: 768px) {
+    @media (min-width: 640px) {
       .maplibregl-ctrl-top-right {
-        top: 138px !important;
+        top: 152px !important;
         right: 14px !important;
       }
     }
@@ -176,65 +176,63 @@
   <!-- Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- TOP OVERLAY: Clean Two-Row Layout (Zero Overlap on Any Screen Size) -->
-  <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto">
-    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col gap-2">
-      
-      <!-- ROW 1: SPPD Logo + Title (Left) & Compact Toggle Buttons (Right) -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-          <img
-            src="sppd-logo-santa.jpg"
-            alt="Seat Pleasant Police Department Santa Patch"
-            class="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
-          />
-          <h1 class="font-christmas text-lg sm:text-3xl text-white tracking-wide leading-tight truncate">
-            SPPD Santa Run Tracker
-          </h1>
-        </div>
-
-        <!-- Action Toggles (Compact & Non-Wrapping) -->
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition whitespace-nowrap">
-            🏙️ 3D: On
-          </button>
-          <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition whitespace-nowrap">
-            ✨ Motion: On
-          </button>
-          <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition whitespace-nowrap">
-            🎄 Decor: On
-          </button>
-        </div>
+  <!-- TOP OVERLAY: Separate Header Card & Countdown Bar (Zero Overlap) -->
+  <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
+    
+    <!-- CARD 1: Header Bar (SPPD Logo + Title + Compact Toggle Buttons) -->
+    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <img
+          src="sppd-logo-santa.jpg"
+          alt="Seat Pleasant Police Department Santa Patch"
+          class="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
+        />
+        <h1 class="font-christmas text-base sm:text-3xl text-white tracking-wide leading-tight truncate">
+          SPPD Santa Run Tracker
+        </h1>
       </div>
 
-      <!-- ROW 2: Dedicated Event Countdown Strip (December 23, 2026 @ 6:00 PM) -->
-      <div class="flex items-center justify-between bg-slate-900/90 border border-sky-400/25 rounded-xl px-2.5 py-1 sm:px-3.5 sm:py-1.5" aria-label="Event Countdown">
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <span class="text-[10px] sm:text-xs uppercase tracking-wider text-sky-300 font-extrabold">Launch Countdown</span>
-          <span class="text-slate-600">&bull;</span>
-          <span class="text-[11px] sm:text-xs text-slate-200 font-semibold">Dec 23 at 6:00 PM</span>
-        </div>
-        <div class="flex items-center gap-1 sm:gap-2 text-center font-mono">
-          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
-            <span id="cd-days" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
-            <span class="text-[9px] uppercase text-slate-400">d</span>
-          </div>
-          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
-            <span id="cd-hours" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
-            <span class="text-[9px] uppercase text-slate-400">h</span>
-          </div>
-          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
-            <span id="cd-mins" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
-            <span class="text-[9px] uppercase text-slate-400">m</span>
-          </div>
-          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
-            <span id="cd-secs" class="text-xs sm:text-sm font-extrabold text-sky-300">00</span>
-            <span class="text-[9px] uppercase text-slate-400">s</span>
-          </div>
-        </div>
+      <!-- Action Toggles -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition whitespace-nowrap">
+          🏙️ 3D: On
+        </button>
+        <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition whitespace-nowrap">
+          ✨ Motion: On
+        </button>
+        <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition whitespace-nowrap">
+          🎄 Decor: On
+        </button>
       </div>
-
     </div>
+
+    <!-- CARD 2: Standalone Event Countdown Bar (Separated Below Header) -->
+    <div class="pointer-events-auto self-stretch sm:self-end bg-slate-950/90 backdrop-blur-md border border-sky-300/35 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center justify-between sm:justify-end gap-3" aria-label="Event Countdown">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-sky-300 font-extrabold">Launch</span>
+        <span class="text-slate-600">&bull;</span>
+        <span class="text-[11px] sm:text-xs text-slate-200 font-semibold">Dec 23 at 6:00 PM</span>
+      </div>
+      <div class="flex items-center gap-1 sm:gap-1.5 text-center font-mono">
+        <div class="bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded border border-slate-700 flex items-baseline gap-0.5">
+          <span id="cd-days" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
+          <span class="text-[9px] uppercase text-slate-400">d</span>
+        </div>
+        <div class="bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded border border-slate-700 flex items-baseline gap-0.5">
+          <span id="cd-hours" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
+          <span class="text-[9px] uppercase text-slate-400">h</span>
+        </div>
+        <div class="bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded border border-slate-700 flex items-baseline gap-0.5">
+          <span id="cd-mins" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
+          <span class="text-[9px] uppercase text-slate-400">m</span>
+        </div>
+        <div class="bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded border border-slate-700 flex items-baseline gap-0.5">
+          <span id="cd-secs" class="text-xs sm:text-sm font-extrabold text-sky-300">00</span>
+          <span class="text-[9px] uppercase text-slate-400">s</span>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- BOTTOM AREA: Collapsible North Pole Minimap + Status & SPPD Links Bar -->
@@ -454,16 +452,18 @@
     });
 
     // =========================================================================
-    // 4. MAPLIBRE GL JS 3D VECTOR MAP INITIALIZATION (Zoomed Out One Step)
+    // 4. MAPLIBRE GL JS 3D VECTOR MAP INITIALIZATION (Centered on 6011 Addison Rd)
     // =========================================================================
+    let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (SPPD HQ)
+    let END_LOCATION   = { lat: 38.89195, lng: -76.90415 }; // 5720 Addison Rd (Seat Pleasant Activity Center)
+
     const isMobileScreen = window.innerWidth < 640;
-    const SEAT_PLEASANT_LNG_LAT = [-76.9018, 38.8932];
     let is3DTilted = !reduceMotion;
 
     const map = new maplibregl.Map({
       container: 'map',
       style: 'https://tiles.openfreemap.org/styles/dark',
-      center: SEAT_PLEASANT_LNG_LAT,
+      center: [START_LOCATION.lng, START_LOCATION.lat],
       zoom: isMobileScreen ? 13.5 : 14.3,
       pitch: is3DTilted ? 42 : 0,
       bearing: -12,
@@ -555,9 +555,6 @@
     // =========================================================================
     // 5. STARTING LOCATION (6011 ADDISON RD — SPPD HQ) & ENDING LOCATION (5720 ADDISON RD)
     // =========================================================================
-    let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (SPPD HQ)
-    let END_LOCATION   = { lat: 38.89195, lng: -76.90415 }; // 5720 Addison Rd (Seat Pleasant Activity Center)
-
     const startEl = document.createElement('div');
     startEl.innerHTML = `
       <div class="relative flex flex-col items-center cursor-pointer">
@@ -619,6 +616,7 @@
           const loc = startData.candidates[0].location;
           START_LOCATION = { lat: loc.y, lng: loc.x };
           startMarker.setLngLat([loc.x, loc.y]);
+          map.jumpTo({ center: [loc.x, loc.y] });
         }
         if (endData?.candidates?.length > 0) {
           const loc = endData.candidates[0].location;
