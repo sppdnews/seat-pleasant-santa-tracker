@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>SPPD Santa Run Tracker — City of Seat Pleasant</title>
 
@@ -23,6 +23,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       overflow: hidden;
       background-color: #040d1a;
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -50,9 +51,9 @@
       pointer-events: none;
       z-index: 390;
       box-shadow:
-        inset 0 0 75px rgba(186, 230, 253, 0.35),
-        inset 0 0 22px rgba(255, 255, 255, 0.45);
-      border: 3px solid rgba(224, 242, 254, 0.35);
+        inset 0 0 55px rgba(186, 230, 253, 0.3),
+        inset 0 0 16px rgba(255, 255, 255, 0.4);
+      border: 2px solid rgba(224, 242, 254, 0.35);
     }
 
     /* Snowfall Canvas Overlay */
@@ -69,6 +70,14 @@
     .font-christmas {
       font-family: 'Berkshire Swash', 'Mountains of Christmas', cursive;
       text-shadow: 0 2px 14px rgba(220, 38, 38, 0.55), 0 0 24px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Safe Area Insets for Mobile Browsers */
+    .top-safe {
+      top: max(0.5rem, env(safe-area-inset-top));
+    }
+    .bottom-safe {
+      bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
     /* Floating Winter Village Props */
@@ -128,6 +137,16 @@
       }
     }
 
+    /* Keep Leaflet Zoom Controls clear of bottom status bar on mobile */
+    .leaflet-bottom.leaflet-right {
+      margin-bottom: 88px !important;
+    }
+    @media (min-width: 640px) {
+      .leaflet-bottom.leaflet-right {
+        margin-bottom: 76px !important;
+      }
+    }
+
     /* Custom Leaflet Popups */
     .leaflet-popup-content-wrapper {
       background: rgba(10, 25, 47, 0.95) !important;
@@ -153,142 +172,171 @@
   <!-- Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- TOP OVERLAY: Larger SPPD Santa Logo, Title, Dec 23 Countdown & Controls -->
-  <div class="absolute top-3 left-3 right-3 z-[500] pointer-events-none flex flex-col gap-2 max-w-6xl mx-auto">
-    <div class="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-2.5 shadow-2xl flex flex-wrap items-center justify-between gap-3">
+  <!-- TOP OVERLAY: Mobile-Optimized Compact Header -->
+  <div class="absolute top-safe left-2 right-2 sm:left-3 sm:right-3 z-[500] pointer-events-none flex flex-col gap-1.5 max-w-6xl mx-auto">
+    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-2.5 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       
-      <!-- SPPD Santa Badge Logo + Title -->
-      <div class="flex items-center gap-3.5">
-        <img
-          src="sppd-logo-santa.jpg"
-          alt="Seat Pleasant Police Department Santa Patch"
-          class="w-20 h-20 sm:w-24 sm:h-24 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
-        />
-        <h1 class="font-christmas text-2xl sm:text-4xl text-white tracking-wide leading-tight">
-          SPPD Santa Run Tracker
-        </h1>
-      </div>
-
-      <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM) -->
-      <div class="flex items-center gap-2 bg-slate-900/90 border border-sky-400/30 rounded-xl px-3 py-1.5" aria-label="Event Countdown">
-        <div class="text-right mr-1 hidden sm:block">
-          <div class="text-[10px] uppercase tracking-wider text-sky-300 font-bold">Launch Countdown</div>
-          <div class="text-xs text-slate-300 font-semibold">Dec 23 &bull; 6:00 PM</div>
+      <!-- Top Row on Mobile: Logo + Title + Quick Toggles -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
+          <img
+            src="sppd-logo-santa.jpg"
+            alt="Seat Pleasant Police Department Santa Patch"
+            class="w-11 h-11 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
+          />
+          <h1 class="font-christmas text-xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight truncate">
+            SPPD Santa Run Tracker
+          </h1>
         </div>
-        <div class="flex items-center gap-1.5 text-center font-mono">
-          <div class="bg-slate-950 px-2 py-1 rounded border border-slate-800">
-            <span id="cd-days" class="text-sm sm:text-base font-extrabold text-amber-400">00</span>
-            <span class="block text-[9px] uppercase text-slate-400">Days</span>
-          </div>
-          <div class="bg-slate-950 px-2 py-1 rounded border border-slate-800">
-            <span id="cd-hours" class="text-sm sm:text-base font-extrabold text-amber-400">00</span>
-            <span class="block text-[9px] uppercase text-slate-400">Hrs</span>
-          </div>
-          <div class="bg-slate-950 px-2 py-1 rounded border border-slate-800">
-            <span id="cd-mins" class="text-sm sm:text-base font-extrabold text-amber-400">00</span>
-            <span class="block text-[9px] uppercase text-slate-400">Min</span>
-          </div>
-          <div class="bg-slate-950 px-2 py-1 rounded border border-slate-800">
-            <span id="cd-secs" class="text-sm sm:text-base font-extrabold text-sky-300">00</span>
-            <span class="block text-[9px] uppercase text-slate-400">Sec</span>
-          </div>
+
+        <!-- Mobile-Only Compact Toggle Buttons -->
+        <div class="flex sm:hidden items-center gap-1 shrink-0">
+          <button id="btn-motion-mobile" onclick="toggleReducedMotion()" aria-label="Toggle Motion" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
+            ✨
+          </button>
+          <button id="btn-decor-mobile" onclick="toggleFestiveDecor()" aria-label="Toggle Street Decor" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40">
+            🎄
+          </button>
         </div>
       </div>
 
-      <!-- Public Quick Action Toggles -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">
-          ✨ Motion: On
-        </button>
-        <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition">
-          🎄 Street Decor: On
-        </button>
+      <!-- Second Row on Mobile / Right Side on Desktop: Countdown + Desktop Toggles -->
+      <div class="flex items-center justify-between sm:justify-end gap-2">
+        <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM) -->
+        <div class="flex items-center justify-between sm:justify-start gap-2 bg-slate-900/90 border border-sky-400/30 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 w-full sm:w-auto" aria-label="Event Countdown">
+          <div class="text-left sm:text-right mr-1">
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-sky-300 font-bold leading-none">Launch</div>
+            <div class="text-[11px] sm:text-xs text-slate-300 font-semibold leading-tight">Dec 23 &bull; 6 PM</div>
+          </div>
+          <div class="flex items-center gap-1 sm:gap-1.5 text-center font-mono">
+            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
+              <span id="cd-days" class="text-xs sm:text-base font-extrabold text-amber-400">00</span>
+              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Days</span>
+            </div>
+            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
+              <span id="cd-hours" class="text-xs sm:text-base font-extrabold text-amber-400">00</span>
+              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Hrs</span>
+            </div>
+            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
+              <span id="cd-mins" class="text-xs sm:text-base font-extrabold text-amber-400">00</span>
+              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Min</span>
+            </div>
+            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
+              <span id="cd-secs" class="text-xs sm:text-base font-extrabold text-sky-300">00</span>
+              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Sec</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Action Toggles -->
+        <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+          <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">
+            ✨ Motion: On
+          </button>
+          <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition">
+            🎄 Street Decor: On
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM AREA: North Pole Minimap + Status & SPPD Links Bar -->
-  <div class="absolute bottom-3 left-3 right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2.5">
+  <!-- BOTTOM AREA: Collapsible North Pole Minimap + Status & SPPD Links Bar -->
+  <div class="absolute bottom-safe left-2 right-2 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-1.5 sm:gap-2.5">
     
-    <!-- NORTH POLE INSET MINIMAP -->
-    <div id="north-pole-minimap-card" class="pointer-events-auto self-start w-64 sm:w-72 bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
+    <!-- MOBILE COLLAPSED PILL FOR NORTH POLE MINIMAP -->
+    <button
+      id="north-pole-mobile-pill"
+      onclick="toggleMobileMinimap(true)"
+      class="pointer-events-auto self-start sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/95 border border-amber-400/80 shadow-lg text-xs font-extrabold text-amber-300"
+    >
+      <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+      <span>🎅 North Pole Radar</span>
+      <span class="text-[10px] text-sky-300 underline">Expand</span>
+    </button>
+
+    <!-- NORTH POLE INSET MINIMAP (Hidden by default on mobile phones until tapped; always visible on desktop) -->
+    <div id="north-pole-minimap-card" class="hidden sm:block pointer-events-auto self-start w-60 sm:w-72 bg-slate-950/95 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
       <div class="px-3 py-1.5 bg-gradient-to-r from-red-950 via-slate-900 to-blue-950 border-b border-amber-400/30 flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">North Pole Satellite</span>
         </div>
-        <span class="text-[10px] font-mono text-sky-300">90.0000° N</span>
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-mono text-sky-300">90.0000° N</span>
+          <button onclick="toggleMobileMinimap(false)" class="sm:hidden text-xs font-bold text-slate-300 hover:text-white px-1">&times;</button>
+        </div>
       </div>
 
-      <div class="relative h-36 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
-        <div class="absolute w-52 h-52 rounded-full border border-sky-400/20"></div>
-        <div class="absolute w-36 h-36 rounded-full border border-dashed border-sky-300/30"></div>
-        <div class="absolute w-20 h-20 rounded-full border border-amber-300/30"></div>
+      <div class="relative h-28 sm:h-36 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
+        <div class="absolute w-44 sm:w-52 h-44 sm:h-52 rounded-full border border-sky-400/20"></div>
+        <div class="absolute w-32 sm:w-36 h-32 sm:h-36 rounded-full border border-dashed border-sky-300/30"></div>
+        <div class="absolute w-16 sm:w-20 h-16 sm:h-20 rounded-full border border-amber-300/30"></div>
         <div class="absolute inset-x-0 h-px bg-sky-400/15"></div>
         <div class="absolute inset-y-0 w-px bg-sky-400/15"></div>
 
-        <div class="north-pole-radar absolute w-48 h-48 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
+        <div class="north-pole-radar absolute w-40 sm:w-48 h-40 sm:h-48 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
 
-        <div class="absolute top-2.5 left-3 text-[10px] font-bold text-sky-200/80 bg-slate-950/70 px-1.5 py-0.5 rounded border border-sky-400/20">
+        <div class="absolute top-2 left-2.5 text-[9px] sm:text-[10px] font-bold text-sky-200/80 bg-slate-950/70 px-1.5 py-0.5 rounded border border-sky-400/20">
           ❄️ Arctic Ice Shelf
         </div>
-        <div class="absolute bottom-2 right-2.5 text-[10px] font-bold text-emerald-300/90 bg-slate-950/70 px-1.5 py-0.5 rounded border border-emerald-400/20">
+        <div class="absolute bottom-2 right-2.5 text-[9px] sm:text-[10px] font-bold text-emerald-300/90 bg-slate-950/70 px-1.5 py-0.5 rounded border border-emerald-400/20">
           🎄 Toy Workshop
         </div>
-        <span class="absolute top-6 right-7 text-sm opacity-85" aria-hidden="true">🎄</span>
-        <span class="absolute bottom-6 left-6 text-sm opacity-85" aria-hidden="true">⛄</span>
-        <span class="absolute top-9 left-9 text-xs opacity-75" aria-hidden="true">🦌</span>
+        <span class="absolute top-5 right-6 text-xs sm:text-sm opacity-85" aria-hidden="true">🎄</span>
+        <span class="absolute bottom-5 left-5 text-xs sm:text-sm opacity-85" aria-hidden="true">⛄</span>
+        <span class="absolute top-8 left-8 text-xs opacity-75" aria-hidden="true">🦌</span>
 
         <div class="sleigh-float relative z-10 flex flex-col items-center">
           <div class="px-2 py-0.5 rounded-full bg-slate-950/95 border border-amber-400 text-[9px] font-extrabold text-amber-300 shadow mb-1">
             🎅 SANTA IS HERE
           </div>
-          <div class="relative w-11 h-11 rounded-xl bg-slate-900 border-2 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.85)] flex items-center justify-center">
+          <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border-2 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.85)] flex items-center justify-center">
             <div class="absolute -top-1 flex gap-1">
               <span class="w-2.5 h-1.5 rounded-full sppd-strobe-red"></span>
               <span class="w-2.5 h-1.5 rounded-full sppd-strobe-blue"></span>
             </div>
-            <span class="text-lg">🛷</span>
-            <span class="text-sm -ml-0.5">🚓</span>
+            <span class="text-base sm:text-lg">🛷</span>
+            <span class="text-xs sm:text-sm -ml-0.5">🚓</span>
           </div>
         </div>
       </div>
 
-      <div class="px-3 py-1.5 bg-slate-950/95 border-t border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
+      <div class="px-3 py-1.5 bg-slate-950/95 border-t border-slate-800 text-[10px] sm:text-[11px] text-slate-300 flex items-center justify-between">
         <span>Prep &amp; Sleigh Loading</span>
         <span class="text-amber-300 font-bold">Departs Dec 23</span>
       </div>
     </div>
 
     <!-- CLEAN BOTTOM STATUS BAR + SPPD RECRUITMENT & SOCIAL LINKS -->
-    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-3 sm:px-5 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+    <div class="pointer-events-auto bg-slate-950/92 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-5 sm:py-3 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2.5">
       
       <!-- Live Status Readout -->
-      <div class="flex items-center gap-3">
-        <div id="status-dot" class="w-3.5 h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444]"></div>
-        <div id="status-headline" aria-live="polite" class="text-base sm:text-lg font-extrabold text-white tracking-wide">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div id="status-dot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0"></div>
+        <div id="status-headline" aria-live="polite" class="text-sm sm:text-lg font-extrabold text-white tracking-wide">
           Status: At North Pole
         </div>
       </div>
 
       <!-- SPPD Recruitment Link, Social Handle & Staff Button -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <div class="flex flex-wrap items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-3">
         <a
           href="https://www.seatpleasantmd.gov/joinsppd"
           target="_blank"
           rel="noopener noreferrer"
-          class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 transition"
+          class="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 border border-amber-400/40 transition"
         >
           www.seatpleasantmd.gov/joinsppd
         </a>
-        <span class="text-xs sm:text-sm font-bold text-sky-200 tracking-wide">
+        <span class="text-[11px] sm:text-sm font-bold text-sky-200 tracking-wide">
           Follow us <span class="text-white font-extrabold">@SPPDNews</span>
         </span>
 
         <!-- STAFF-ONLY BUTTON (Hidden from public unless ?staff=1 is in the URL) -->
         <div id="staff-controls-bar" class="hidden flex items-center gap-2">
-          <button onclick="toggleSetupModal()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 transition">
-            ⚙️ Staff Setup
+          <button onclick="toggleSetupModal()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 transition">
+            ⚙️ Staff
           </button>
         </div>
       </div>
@@ -296,19 +344,19 @@
   </div>
 
   <!-- STAFF & SETUP CONTROL DRAWER (Only accessible when ?staff=1 is active) -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-[600] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="setup-modal" class="hidden fixed inset-0 z-[600] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="bg-slate-900 border border-sky-400/40 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+      <div class="px-4 py-3 sm:px-5 sm:py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h2 id="modal-title" class="text-base font-extrabold text-white">🎅 SPPD Santa Run Tracker — Staff Control Center</h2>
-          <p class="text-xs text-slate-400">Private staff view (<code class="text-sky-300">?staff=1</code>). Residents never see these tools.</p>
+          <h2 id="modal-title" class="text-sm sm:text-base font-extrabold text-white">🎅 SPPD Santa Run Tracker — Staff Control Center</h2>
+          <p class="text-[11px] sm:text-xs text-slate-400">Private staff view (<code class="text-sky-300">?staff=1</code>). Residents never see these tools.</p>
         </div>
         <button onclick="toggleSetupModal()" aria-label="Close Staff Setup" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 sm:space-y-5 text-xs sm:text-sm">
         <!-- Geotab Live Feed Section -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3">
           <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. MyGeotab Live Cruiser GPS Connection (Event Day)</h3>
           <p class="text-xs text-slate-300">
             When Geotab goes live on December 23, Santa's sleigh marker will automatically appear in Seat Pleasant and hide the North Pole minimap.
@@ -328,7 +376,7 @@
         </div>
 
         <!-- Custom Status Banner Override -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-2">
           <h3 class="font-bold text-amber-300 uppercase tracking-wider text-xs">2. Manual Status Update</h3>
           <div class="flex gap-2">
             <input id="input-custom-status" type="text" placeholder="e.g., Status: En Route in Seat Pleasant!" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
@@ -339,7 +387,7 @@
         </div>
 
         <!-- CivicPlus Iframe Snippet -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-2">
           <h3 class="font-bold text-sky-300 uppercase tracking-wider text-xs">3. Public CivicPlus Website Iframe Embed Code</h3>
           <textarea id="embed-code-box" readonly rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-mono text-[11px] text-emerald-300"><div style="width:100%;max-width:1200px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
   <iframe src="https://YOUR-GITHUB-USERNAME.github.io/seat-pleasant-santa-tracker/" width="100%" height="740" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
@@ -360,6 +408,19 @@
       document.getElementById('staff-controls-bar').classList.remove('hidden');
     }
 
+    // Mobile North Pole Minimap Expand/Collapse Toggle
+    function toggleMobileMinimap(expand) {
+      const card = document.getElementById('north-pole-minimap-card');
+      const pill = document.getElementById('north-pole-mobile-pill');
+      if (expand) {
+        card.classList.remove('hidden');
+        pill.classList.add('hidden');
+      } else {
+        card.classList.add('hidden');
+        pill.classList.remove('hidden');
+      }
+    }
+
     // =========================================================================
     // 2. ACCESSIBILITY: REDUCED MOTION DETECTION & USER TOGGLE
     // =========================================================================
@@ -367,17 +428,24 @@
     let snowEnabled = !reduceMotion;
 
     function syncMotionUI() {
-      const btn = document.getElementById('btn-motion');
+      const btnDesktop = document.getElementById('btn-motion');
+      const btnMobile = document.getElementById('btn-motion-mobile');
       if (reduceMotion) {
         document.body.classList.add('reduce-motion');
         snowEnabled = false;
-        btn.textContent = '✨ Motion: Reduced';
-        btn.setAttribute('aria-pressed', 'true');
+        if (btnDesktop) {
+          btnDesktop.textContent = '✨ Motion: Reduced';
+          btnDesktop.setAttribute('aria-pressed', 'true');
+        }
+        if (btnMobile) btnMobile.classList.add('opacity-50');
       } else {
         document.body.classList.remove('reduce-motion');
         snowEnabled = true;
-        btn.textContent = '✨ Motion: On';
-        btn.setAttribute('aria-pressed', 'false');
+        if (btnDesktop) {
+          btnDesktop.textContent = '✨ Motion: On';
+          btnDesktop.setAttribute('aria-pressed', 'false');
+        }
+        if (btnMobile) btnMobile.classList.remove('opacity-50');
       }
     }
 
@@ -394,11 +462,12 @@
     // =========================================================================
     // 3. SEAT PLEASANT MAP INITIALIZATION
     // =========================================================================
-    const SEAT_PLEASANT_CENTER = [38.8942, -76.9015];
+    const SEAT_PLEASANT_CENTER = [38.8935, -76.9025];
+    const isMobileScreen = window.innerWidth < 640;
 
     const map = L.map('map', {
       center: SEAT_PLEASANT_CENTER,
-      zoom: 15,
+      zoom: isMobileScreen ? 14 : 15,
       zoomControl: false
     });
     L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -419,34 +488,37 @@
     let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (SPPD HQ)
     let END_LOCATION   = { lat: 38.89195, lng: -76.90415 }; // 5720 Addison Rd (Seat Pleasant Activity Center)
 
+    // Responsive labels & offset anchors so Start & Finish never collide on small screens
     const startIcon = L.divIcon({
       className: 'start-location-pin',
       html: `
         <div class="relative flex flex-col items-center">
-          <div class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-blue-950 via-slate-950 to-red-950 border-2 border-amber-400 shadow-[0_0_18px_rgba(59,130,246,0.9)] flex items-center gap-1.5 text-[11px] font-extrabold text-white whitespace-nowrap">
+          <div class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-blue-950 via-slate-950 to-red-950 border-2 border-amber-400 shadow-[0_0_16px_rgba(59,130,246,0.9)] flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
             <span>🚓🎅</span>
-            <span>START: SPPD HQ (6011 Addison Rd)</span>
+            <span class="sm:hidden">START: SPPD HQ</span>
+            <span class="hidden sm:inline">START: SPPD HQ (6011 Addison Rd)</span>
           </div>
-          <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-amber-400"></div>
+          <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-amber-400"></div>
         </div>
       `,
-      iconSize: [225, 40],
-      iconAnchor: [112.5, 40]
+      iconSize: [180, 36],
+      iconAnchor: [90, 38]
     });
 
     const endIcon = L.divIcon({
       className: 'end-location-pin',
       html: `
         <div class="relative flex flex-col items-center">
-          <div class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-red-950 via-slate-950 to-emerald-950 border-2 border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.9)] flex items-center gap-1.5 text-[11px] font-extrabold text-white whitespace-nowrap">
+          <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[6px] border-b-emerald-400"></div>
+          <div class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-red-950 via-slate-950 to-emerald-950 border-2 border-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.9)] flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
             <span>🎉🎄</span>
-            <span>FINISH: Activity Center (5720 Addison Rd)</span>
+            <span class="sm:hidden">FINISH: Activity Center</span>
+            <span class="hidden sm:inline">FINISH: Activity Center (5720 Addison Rd)</span>
           </div>
-          <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-emerald-400"></div>
         </div>
       `,
-      iconSize: [255, 40],
-      iconAnchor: [127.5, 40]
+      iconSize: [210, 36],
+      iconAnchor: [105, -2]
     });
 
     const startMarker = L.marker([START_LOCATION.lat, START_LOCATION.lng], {
@@ -516,12 +588,12 @@
         className: '',
         html: `
           <div class="winter-prop flex flex-col items-center" style="animation-delay:${delay}s;">
-            <span class="text-xl sm:text-2xl select-none">${prop.emoji}</span>
-            <span class="w-5 h-1.5 rounded-full bg-white/85 shadow-[0_0_8px_#fff] -mt-1"></span>
+            <span class="text-lg sm:text-2xl select-none">${prop.emoji}</span>
+            <span class="w-4 sm:w-5 h-1 sm:h-1.5 rounded-full bg-white/85 shadow-[0_0_8px_#fff] -mt-1"></span>
           </div>
         `,
-        iconSize: [30, 30],
-        iconAnchor: [15, 15]
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
       });
       L.marker(prop.coords, { icon: propIcon, interactive: false }).addTo(festiveDecorGroup);
     });
@@ -529,14 +601,22 @@
     let decorEnabled = true;
     function toggleFestiveDecor() {
       decorEnabled = !decorEnabled;
-      const btn = document.getElementById('btn-decor');
-      btn.setAttribute('aria-pressed', String(decorEnabled));
+      const btnDesktop = document.getElementById('btn-decor');
+      const btnMobile = document.getElementById('btn-decor-mobile');
       if (decorEnabled) {
         festiveDecorGroup.addTo(map);
-        btn.textContent = '🎄 Street Decor: On';
+        if (btnDesktop) {
+          btnDesktop.textContent = '🎄 Street Decor: On';
+          btnDesktop.setAttribute('aria-pressed', 'true');
+        }
+        if (btnMobile) btnMobile.classList.remove('opacity-50');
       } else {
         map.removeLayer(festiveDecorGroup);
-        btn.textContent = '🎄 Street Decor: Off';
+        if (btnDesktop) {
+          btnDesktop.textContent = '🎄 Street Decor: Off';
+          btnDesktop.setAttribute('aria-pressed', 'false');
+        }
+        if (btnMobile) btnMobile.classList.add('opacity-50');
       }
     }
 
@@ -551,21 +631,21 @@
       className: 'santa-escort-marker',
       html: `
         <div class="sleigh-float relative flex flex-col items-center">
-          <div class="px-2.5 py-0.5 rounded-full bg-slate-950/95 border-2 border-amber-400 text-[10px] font-extrabold text-amber-300 whitespace-nowrap shadow-md mb-1">
+          <div class="px-2 py-0.5 rounded-full bg-slate-950/95 border-2 border-amber-400 text-[9px] sm:text-[10px] font-extrabold text-amber-300 whitespace-nowrap shadow-md mb-1">
             🎅 SANTA &amp; SPPD ESCORT
           </div>
-          <div class="relative w-14 h-14 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.85)] flex items-center justify-center">
+          <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.85)] flex items-center justify-center">
             <div class="absolute -top-1.5 flex gap-1.5">
-              <span class="w-3.5 h-2 rounded-full sppd-strobe-red"></span>
-              <span class="w-3.5 h-2 rounded-full sppd-strobe-blue"></span>
+              <span class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full sppd-strobe-red"></span>
+              <span class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full sppd-strobe-blue"></span>
             </div>
-            <span class="text-2xl">🛷</span>
-            <span class="text-lg -ml-1">🚓</span>
+            <span class="text-xl sm:text-2xl">🛷</span>
+            <span class="text-base sm:text-lg -ml-1">🚓</span>
           </div>
         </div>
       `,
-      iconSize: [145, 78],
-      iconAnchor: [72.5, 45]
+      iconSize: [140, 72],
+      iconAnchor: [70, 42]
     });
 
     function glideMarkerToLiveGPS(targetLat, targetLng, durationMs = 3800) {
@@ -608,7 +688,8 @@
       if (geotabPollTimer) clearInterval(geotabPollTimer);
 
       document.getElementById('north-pole-minimap-card').classList.add('hidden');
-      document.getElementById('status-dot').className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399]';
+      document.getElementById('north-pole-mobile-pill').classList.add('hidden');
+      document.getElementById('status-dot').className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399] shrink-0';
       document.getElementById('status-headline').textContent = 'Status: Live in Seat Pleasant!';
 
       const fetchGeotabLocation = async () => {
@@ -642,8 +723,12 @@
         map.removeLayer(liveSantaMarker);
         liveSantaMarker = null;
       }
-      document.getElementById('north-pole-minimap-card').classList.remove('hidden');
-      document.getElementById('status-dot').className = 'w-3.5 h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444]';
+      if (window.innerWidth < 640) {
+        document.getElementById('north-pole-mobile-pill').classList.remove('hidden');
+      } else {
+        document.getElementById('north-pole-minimap-card').classList.remove('hidden');
+      }
+      document.getElementById('status-dot').className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0';
       document.getElementById('status-headline').textContent = 'Status: At North Pole';
     }
 
@@ -694,11 +779,11 @@
     window.addEventListener('resize', resizeSnow);
     resizeSnow();
 
-    const flakes = Array.from({ length: 95 }, () => ({
+    const flakes = Array.from({ length: 85 }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      r: 1.4 + Math.random() * 3.0,
-      speedY: 0.7 + Math.random() * 1.5,
+      r: 1.4 + Math.random() * 2.8,
+      speedY: 0.7 + Math.random() * 1.4,
       speedX: -0.45 + Math.random() * 0.9
     }));
 
