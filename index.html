@@ -2,16 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>SPPD Santa Run Tracker — City of Seat Pleasant</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Leaflet CSS & JS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- MapLibre GL JS (WebGL 3D Vector Map) -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 
   <!-- Festive Christmas Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Mountains+of+Christmas:wght@700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -36,12 +36,28 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      background: #07162c;
+      background: #061326;
     }
 
-    /* Winter Wonderland Frosted Map Filter */
-    .leaflet-tile-pane.theme-winter-wonderland {
-      filter: invert(100%) hue-rotate(192deg) brightness(102%) contrast(92%) saturate(165%);
+    /* Position MapLibre navigation controls below top header on mobile & desktop */
+    .maplibregl-ctrl-top-right {
+      top: 118px !important;
+      right: 8px !important;
+    }
+    @media (min-width: 640px) {
+      .maplibregl-ctrl-top-right {
+        top: 124px !important;
+        right: 14px !important;
+      }
+    }
+    .maplibregl-ctrl-group {
+      background: rgba(2, 6, 23, 0.88) !important;
+      border: 1px solid rgba(56, 189, 248, 0.35) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+    }
+    .maplibregl-ctrl-group button span {
+      filter: invert(1);
     }
 
     /* Icy Frosted Border Vignette */
@@ -52,7 +68,7 @@
       z-index: 390;
       box-shadow:
         inset 0 0 55px rgba(186, 230, 253, 0.3),
-        inset 0 0 16px rgba(255, 255, 255, 0.4);
+        inset 0 0 16px rgba(255, 255, 255, 0.38);
       border: 2px solid rgba(224, 242, 254, 0.35);
     }
 
@@ -70,14 +86,6 @@
     .font-christmas {
       font-family: 'Berkshire Swash', 'Mountains of Christmas', cursive;
       text-shadow: 0 2px 14px rgba(220, 38, 38, 0.55), 0 0 24px rgba(251, 191, 36, 0.35);
-    }
-
-    /* Safe Area Insets for Mobile Browsers */
-    .top-safe {
-      top: max(0.5rem, env(safe-area-inset-top));
-    }
-    .bottom-safe {
-      bottom: max(0.5rem, env(safe-area-inset-bottom));
     }
 
     /* Floating Winter Village Props */
@@ -137,34 +145,30 @@
       }
     }
 
-    /* Keep Leaflet Zoom Controls clear of bottom status bar on mobile */
-    .leaflet-bottom.leaflet-right {
-      margin-bottom: 88px !important;
-    }
-    @media (min-width: 640px) {
-      .leaflet-bottom.leaflet-right {
-        margin-bottom: 76px !important;
-      }
-    }
-
-    /* Custom Leaflet Popups */
-    .leaflet-popup-content-wrapper {
+    /* Custom MapLibre Dark Frost Popups */
+    .maplibregl-popup-content {
       background: rgba(10, 25, 47, 0.95) !important;
       color: #f8fafc !important;
       border: 1px solid rgba(125, 211, 252, 0.5);
       border-radius: 14px !important;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
       backdrop-filter: blur(10px);
+      padding: 10px 12px !important;
     }
-    .leaflet-popup-tip {
-      background: rgba(10, 25, 47, 0.95) !important;
+    .maplibregl-popup-tip {
+      border-top-color: rgba(10, 25, 47, 0.95) !important;
+    }
+    .maplibregl-popup-close-button {
+      color: #94a3b8 !important;
+      font-size: 16px;
+      padding: 2px 6px;
     }
   </style>
 </head>
 <body class="relative select-none">
 
-  <!-- Interactive Seat Pleasant Map Container -->
-  <div id="map" role="region" aria-label="Interactive Map of Seat Pleasant"></div>
+  <!-- Interactive MapLibre 3D Vector Map Container -->
+  <div id="map" role="region" aria-label="Interactive 3D Map of Seat Pleasant"></div>
 
   <!-- Frosted Window Vignette -->
   <div id="frost-vignette" aria-hidden="true"></div>
@@ -172,13 +176,13 @@
   <!-- Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- TOP OVERLAY: Mobile-Optimized Compact Header -->
-  <div class="absolute top-safe left-2 right-2 sm:left-3 sm:right-3 z-[500] pointer-events-none flex flex-col gap-1.5 max-w-6xl mx-auto">
-    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-2.5 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <!-- TOP OVERLAY: Mobile-Responsive Header, Countdown & Controls -->
+  <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto">
+    <div class="pointer-events-auto bg-slate-950/88 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
       
-      <!-- Top Row on Mobile: Logo + Title + Quick Toggles -->
+      <!-- Row 1 (Mobile) / Left (Desktop): SPPD Logo + Title + Mobile Compact Toggles -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 sm:gap-3.5 min-w-0">
+        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
           <img
             src="sppd-logo-santa.jpg"
             alt="Seat Pleasant Police Department Santa Patch"
@@ -189,24 +193,27 @@
           </h1>
         </div>
 
-        <!-- Mobile-Only Compact Toggle Buttons -->
+        <!-- Mobile-only compact toggles -->
         <div class="flex sm:hidden items-center gap-1 shrink-0">
-          <button id="btn-motion-mobile" onclick="toggleReducedMotion()" aria-label="Toggle Motion" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
-            ✨
+          <button id="btn-3d-mobile" onclick="toggle3DTilt()" aria-pressed="true" title="Toggle 3D Tilt" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">
+            🏙️ 3D
           </button>
-          <button id="btn-decor-mobile" onclick="toggleFestiveDecor()" aria-label="Toggle Street Decor" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40">
-            🎄
+          <button id="btn-motion-mobile" onclick="toggleReducedMotion()" aria-pressed="false" title="Toggle Motion" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
+            ✨ On
+          </button>
+          <button id="btn-decor-mobile" onclick="toggleFestiveDecor()" aria-pressed="true" title="Toggle Street Decor" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40">
+            🎄 On
           </button>
         </div>
       </div>
 
-      <!-- Second Row on Mobile / Right Side on Desktop: Countdown + Desktop Toggles -->
-      <div class="flex items-center justify-between sm:justify-end gap-2">
+      <!-- Row 2 (Mobile) / Right (Desktop): Countdown + Desktop Toggles -->
+      <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 border-t border-slate-800/80 pt-1.5 sm:border-t-0 sm:pt-0">
         <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM) -->
-        <div class="flex items-center justify-between sm:justify-start gap-2 bg-slate-900/90 border border-sky-400/30 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5 w-full sm:w-auto" aria-label="Event Countdown">
+        <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-2 bg-slate-900/90 border border-sky-400/30 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5" aria-label="Event Countdown">
           <div class="text-left sm:text-right mr-1">
-            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-sky-300 font-bold leading-none">Launch</div>
-            <div class="text-[11px] sm:text-xs text-slate-300 font-semibold leading-tight">Dec 23 &bull; 6 PM</div>
+            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-sky-300 font-bold">Launch</div>
+            <div class="text-[11px] sm:text-xs text-slate-300 font-semibold">Dec 23 &bull; 6:00 PM</div>
           </div>
           <div class="flex items-center gap-1 sm:gap-1.5 text-center font-mono">
             <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
@@ -230,6 +237,9 @@
 
         <!-- Desktop Action Toggles -->
         <div class="hidden sm:flex items-center gap-1.5 shrink-0">
+          <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition">
+            🏙️ 3D Tilt: On
+          </button>
           <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">
             ✨ Motion: On
           </button>
@@ -242,69 +252,66 @@
   </div>
 
   <!-- BOTTOM AREA: Collapsible North Pole Minimap + Status & SPPD Links Bar -->
-  <div class="absolute bottom-safe left-2 right-2 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-1.5 sm:gap-2.5">
+  <div class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
     
-    <!-- MOBILE COLLAPSED PILL FOR NORTH POLE MINIMAP -->
-    <button
-      id="north-pole-mobile-pill"
-      onclick="toggleMobileMinimap(true)"
-      class="pointer-events-auto self-start sm:hidden flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-950/95 border border-amber-400/80 shadow-lg text-xs font-extrabold text-amber-300"
-    >
-      <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-      <span>🎅 North Pole Radar</span>
-      <span class="text-[10px] text-sky-300 underline">Expand</span>
-    </button>
-
-    <!-- NORTH POLE INSET MINIMAP (Hidden by default on mobile phones until tapped; always visible on desktop) -->
-    <div id="north-pole-minimap-card" class="hidden sm:block pointer-events-auto self-start w-60 sm:w-72 bg-slate-950/95 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
-      <div class="px-3 py-1.5 bg-gradient-to-r from-red-950 via-slate-900 to-blue-950 border-b border-amber-400/30 flex items-center justify-between">
-        <div class="flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
-          <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">North Pole Satellite</span>
+    <!-- NORTH POLE INSET MINIMAP -->
+    <div id="north-pole-minimap-card" class="pointer-events-auto self-start w-48 sm:w-72 bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
+      <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-gradient-to-r from-red-950 via-slate-900 to-blue-950 border-b border-amber-400/30 flex items-center justify-between gap-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0"></span>
+          <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-300 truncate">North Pole</span>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-[10px] font-mono text-sky-300">90.0000° N</span>
-          <button onclick="toggleMobileMinimap(false)" class="sm:hidden text-xs font-bold text-slate-300 hover:text-white px-1">&times;</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="hidden sm:inline text-[10px] font-mono text-sky-300">90.0000° N</span>
+          <button
+            id="btn-toggle-minimap"
+            onclick="toggleNorthPoleMinimap()"
+            aria-label="Minimize or Expand North Pole Minimap"
+            class="px-1.5 py-0.5 rounded bg-slate-800/90 hover:bg-slate-700 text-[10px] font-extrabold text-sky-200 border border-sky-400/30"
+          >
+            –
+          </button>
         </div>
       </div>
 
-      <div class="relative h-28 sm:h-36 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
-        <div class="absolute w-44 sm:w-52 h-44 sm:h-52 rounded-full border border-sky-400/20"></div>
-        <div class="absolute w-32 sm:w-36 h-32 sm:h-36 rounded-full border border-dashed border-sky-300/30"></div>
-        <div class="absolute w-16 sm:w-20 h-16 sm:h-20 rounded-full border border-amber-300/30"></div>
-        <div class="absolute inset-x-0 h-px bg-sky-400/15"></div>
-        <div class="absolute inset-y-0 w-px bg-sky-400/15"></div>
+      <div id="north-pole-minimap-body">
+        <div class="relative h-24 sm:h-36 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
+          <div class="absolute w-36 h-36 sm:w-52 sm:h-52 rounded-full border border-sky-400/20"></div>
+          <div class="absolute w-24 h-24 sm:w-36 sm:h-36 rounded-full border border-dashed border-sky-300/30"></div>
+          <div class="absolute w-14 h-14 sm:w-20 sm:h-20 rounded-full border border-amber-300/30"></div>
+          <div class="absolute inset-x-0 h-px bg-sky-400/15"></div>
+          <div class="absolute inset-y-0 w-px bg-sky-400/15"></div>
 
-        <div class="north-pole-radar absolute w-40 sm:w-48 h-40 sm:h-48 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
+          <div class="north-pole-radar absolute w-36 h-36 sm:w-48 sm:h-48 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
 
-        <div class="absolute top-2 left-2.5 text-[9px] sm:text-[10px] font-bold text-sky-200/80 bg-slate-950/70 px-1.5 py-0.5 rounded border border-sky-400/20">
-          ❄️ Arctic Ice Shelf
-        </div>
-        <div class="absolute bottom-2 right-2.5 text-[9px] sm:text-[10px] font-bold text-emerald-300/90 bg-slate-950/70 px-1.5 py-0.5 rounded border border-emerald-400/20">
-          🎄 Toy Workshop
-        </div>
-        <span class="absolute top-5 right-6 text-xs sm:text-sm opacity-85" aria-hidden="true">🎄</span>
-        <span class="absolute bottom-5 left-5 text-xs sm:text-sm opacity-85" aria-hidden="true">⛄</span>
-        <span class="absolute top-8 left-8 text-xs opacity-75" aria-hidden="true">🦌</span>
-
-        <div class="sleigh-float relative z-10 flex flex-col items-center">
-          <div class="px-2 py-0.5 rounded-full bg-slate-950/95 border border-amber-400 text-[9px] font-extrabold text-amber-300 shadow mb-1">
-            🎅 SANTA IS HERE
+          <div class="hidden sm:block absolute top-2.5 left-3 text-[10px] font-bold text-sky-200/80 bg-slate-950/70 px-1.5 py-0.5 rounded border border-sky-400/20">
+            ❄️ Arctic Ice Shelf
           </div>
-          <div class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border-2 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.85)] flex items-center justify-center">
-            <div class="absolute -top-1 flex gap-1">
-              <span class="w-2.5 h-1.5 rounded-full sppd-strobe-red"></span>
-              <span class="w-2.5 h-1.5 rounded-full sppd-strobe-blue"></span>
+          <div class="hidden sm:block absolute bottom-2 right-2.5 text-[10px] font-bold text-emerald-300/90 bg-slate-950/70 px-1.5 py-0.5 rounded border border-emerald-400/20">
+            🎄 Toy Workshop
+          </div>
+          <span class="absolute top-3 right-4 sm:top-6 sm:right-7 text-xs sm:text-sm opacity-85" aria-hidden="true">🎄</span>
+          <span class="absolute bottom-3 left-4 sm:bottom-6 sm:left-6 text-xs sm:text-sm opacity-85" aria-hidden="true">⛄</span>
+
+          <div class="sleigh-float relative z-10 flex flex-col items-center">
+            <div class="px-1.5 py-0.5 sm:px-2 rounded-full bg-slate-950/95 border border-amber-400 text-[8px] sm:text-[9px] font-extrabold text-amber-300 shadow mb-0.5 sm:mb-1">
+              🎅 SANTA IS HERE
             </div>
-            <span class="text-base sm:text-lg">🛷</span>
-            <span class="text-xs sm:text-sm -ml-0.5">🚓</span>
+            <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border-2 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.85)] flex items-center justify-center">
+              <div class="absolute -top-1 flex gap-1">
+                <span class="w-2 h-1 sm:w-2.5 sm:h-1.5 rounded-full sppd-strobe-red"></span>
+                <span class="w-2 h-1 sm:w-2.5 sm:h-1.5 rounded-full sppd-strobe-blue"></span>
+              </div>
+              <span class="text-base sm:text-lg">🛷</span>
+              <span class="text-xs sm:text-sm -ml-0.5">🚓</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="px-3 py-1.5 bg-slate-950/95 border-t border-slate-800 text-[10px] sm:text-[11px] text-slate-300 flex items-center justify-between">
-        <span>Prep &amp; Sleigh Loading</span>
-        <span class="text-amber-300 font-bold">Departs Dec 23</span>
+        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-slate-950/95 border-t border-slate-800 text-[10px] sm:text-[11px] text-slate-300 flex items-center justify-between">
+          <span class="truncate">Sleigh Prep</span>
+          <span class="text-amber-300 font-bold shrink-0">Departs Dec 23</span>
+        </div>
       </div>
     </div>
 
@@ -312,7 +319,7 @@
     <div class="pointer-events-auto bg-slate-950/92 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-5 sm:py-3 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2.5">
       
       <!-- Live Status Readout -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3">
         <div id="status-dot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0"></div>
         <div id="status-headline" aria-live="polite" class="text-sm sm:text-lg font-extrabold text-white tracking-wide">
           Status: At North Pole
@@ -320,7 +327,7 @@
       </div>
 
       <!-- SPPD Recruitment Link, Social Handle & Staff Button -->
-      <div class="flex flex-wrap items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5 sm:gap-3">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
         <a
           href="https://www.seatpleasantmd.gov/joinsppd"
           target="_blank"
@@ -344,19 +351,19 @@
   </div>
 
   <!-- STAFF & SETUP CONTROL DRAWER (Only accessible when ?staff=1 is active) -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-[600] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div id="setup-modal" class="hidden fixed inset-0 z-[600] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="bg-slate-900 border border-sky-400/40 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-4 py-3 sm:px-5 sm:py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+      <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h2 id="modal-title" class="text-sm sm:text-base font-extrabold text-white">🎅 SPPD Santa Run Tracker — Staff Control Center</h2>
-          <p class="text-[11px] sm:text-xs text-slate-400">Private staff view (<code class="text-sky-300">?staff=1</code>). Residents never see these tools.</p>
+          <h2 id="modal-title" class="text-base font-extrabold text-white">🎅 SPPD Santa Run Tracker — Staff Control Center</h2>
+          <p class="text-xs text-slate-400">Private staff view (<code class="text-sky-300">?staff=1</code>). Residents never see these tools.</p>
         </div>
         <button onclick="toggleSetupModal()" aria-label="Close Staff Setup" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
       </div>
 
-      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 sm:space-y-5 text-xs sm:text-sm">
+      <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
         <!-- Geotab Live Feed Section -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-3">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
           <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. MyGeotab Live Cruiser GPS Connection (Event Day)</h3>
           <p class="text-xs text-slate-300">
             When Geotab goes live on December 23, Santa's sleigh marker will automatically appear in Seat Pleasant and hide the North Pole minimap.
@@ -376,7 +383,7 @@
         </div>
 
         <!-- Custom Status Banner Override -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-2">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
           <h3 class="font-bold text-amber-300 uppercase tracking-wider text-xs">2. Manual Status Update</h3>
           <div class="flex gap-2">
             <input id="input-custom-status" type="text" placeholder="e.g., Status: En Route in Seat Pleasant!" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
@@ -387,10 +394,10 @@
         </div>
 
         <!-- CivicPlus Iframe Snippet -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 sm:p-4 space-y-2">
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
           <h3 class="font-bold text-sky-300 uppercase tracking-wider text-xs">3. Public CivicPlus Website Iframe Embed Code</h3>
           <textarea id="embed-code-box" readonly rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-mono text-[11px] text-emerald-300"><div style="width:100%;max-width:1200px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
-  <iframe src="https://YOUR-GITHUB-USERNAME.github.io/seat-pleasant-santa-tracker/" width="100%" height="740" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
+  <iframe src="https://YOUR-GITHUB-USERNAME.github.io/seat-pleasant-santa-tracker/" width="100%" height="700" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
 </div></textarea>
         </div>
       </div>
@@ -408,21 +415,25 @@
       document.getElementById('staff-controls-bar').classList.remove('hidden');
     }
 
-    // Mobile North Pole Minimap Expand/Collapse Toggle
-    function toggleMobileMinimap(expand) {
-      const card = document.getElementById('north-pole-minimap-card');
-      const pill = document.getElementById('north-pole-mobile-pill');
-      if (expand) {
-        card.classList.remove('hidden');
-        pill.classList.add('hidden');
+    // =========================================================================
+    // 2. NORTH POLE MINIMAP COLLAPSE / EXPAND TOGGLE
+    // =========================================================================
+    let minimapCollapsed = false;
+    function toggleNorthPoleMinimap() {
+      minimapCollapsed = !minimapCollapsed;
+      const body = document.getElementById('north-pole-minimap-body');
+      const btn = document.getElementById('btn-toggle-minimap');
+      if (minimapCollapsed) {
+        body.classList.add('hidden');
+        btn.textContent = '+';
       } else {
-        card.classList.add('hidden');
-        pill.classList.remove('hidden');
+        body.classList.remove('hidden');
+        btn.textContent = '–';
       }
     }
 
     // =========================================================================
-    // 2. ACCESSIBILITY: REDUCED MOTION DETECTION & USER TOGGLE
+    // 3. ACCESSIBILITY: REDUCED MOTION DETECTION & USER TOGGLE
     // =========================================================================
     let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let snowEnabled = !reduceMotion;
@@ -437,7 +448,10 @@
           btnDesktop.textContent = '✨ Motion: Reduced';
           btnDesktop.setAttribute('aria-pressed', 'true');
         }
-        if (btnMobile) btnMobile.classList.add('opacity-50');
+        if (btnMobile) {
+          btnMobile.textContent = '✨ Off';
+          btnMobile.setAttribute('aria-pressed', 'true');
+        }
       } else {
         document.body.classList.remove('reduce-motion');
         snowEnabled = true;
@@ -445,7 +459,10 @@
           btnDesktop.textContent = '✨ Motion: On';
           btnDesktop.setAttribute('aria-pressed', 'false');
         }
-        if (btnMobile) btnMobile.classList.remove('opacity-50');
+        if (btnMobile) {
+          btnMobile.textContent = '✨ On';
+          btnMobile.setAttribute('aria-pressed', 'false');
+        }
       }
     }
 
@@ -460,88 +477,144 @@
     });
 
     // =========================================================================
-    // 3. SEAT PLEASANT MAP INITIALIZATION
+    // 4. MAPLIBRE GL JS 3D VECTOR MAP INITIALIZATION (Note: [lng, lat] order!)
     // =========================================================================
-    const SEAT_PLEASANT_CENTER = [38.8935, -76.9025];
     const isMobileScreen = window.innerWidth < 640;
+    const SEAT_PLEASANT_LNG_LAT = [-76.9018, 38.8932];
+    let is3DTilted = !reduceMotion;
 
-    const map = L.map('map', {
-      center: SEAT_PLEASANT_CENTER,
-      zoom: isMobileScreen ? 14 : 15,
-      zoomControl: false
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: 'https://tiles.openfreemap.org/styles/dark',
+      center: SEAT_PLEASANT_LNG_LAT,
+      zoom: isMobileScreen ? 14.3 : 15.2,
+      pitch: is3DTilted ? 42 : 0,
+      bearing: -12,
+      antialias: true
     });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 19,
-        attribution: 'Tiles &copy; Esri &mdash; City of Seat Pleasant'
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+    // Enhance OpenFreeMap Dark Style with Frosted Winter Blue Palette & 3D Snow-Dusted Buildings
+    map.on('style.load', () => {
+      const style = map.getStyle();
+      if (style && style.layers) {
+        style.layers.forEach(layer => {
+          // Tint background & landcover to deep midnight winter blue
+          if (layer.type === 'background') {
+            map.setPaintProperty(layer.id, 'background-color', '#06152b');
+          }
+          if (layer.type === 'fill' && layer.id.includes('water')) {
+            map.setPaintProperty(layer.id, 'fill-color', '#0c3559');
+          }
+          if (layer.type === 'fill' && (layer.id.includes('park') || layer.id.includes('landuse'))) {
+            map.setPaintProperty(layer.id, 'fill-color', '#0a2239');
+          }
+          // Brighten street lines with crisp icy-blue snow tint
+          if (layer.type === 'line' && (layer.id.includes('road') || layer.id.includes('street') || layer.id.includes('highway'))) {
+            try {
+              map.setPaintProperty(layer.id, 'line-color', '#38bdf8');
+              map.setPaintProperty(layer.id, 'line-opacity', 0.45);
+            } catch (e) {}
+          }
+        });
+
+        // Add 3D Extruded Winter Buildings layer if building source exists
+        const buildingLayer = style.layers.find(l => l['source-layer'] === 'building');
+        if (buildingLayer && buildingLayer.source) {
+          const labelLayerId = style.layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field'])?.id;
+          map.addLayer(
+            {
+              id: 'winter-3d-buildings',
+              source: buildingLayer.source,
+              'source-layer': 'building',
+              type: 'fill-extrusion',
+              minzoom: 13.5,
+              paint: {
+                'fill-extrusion-color': '#1e3a5f',
+                'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
+                'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+                'fill-extrusion-opacity': 0.82
+              }
+            },
+            labelLayerId
+          );
+        }
       }
-    ).addTo(map);
+    });
 
-    map.getPane('tilePane').classList.add('theme-winter-wonderland');
+    function toggle3DTilt() {
+      is3DTilted = !is3DTilted;
+      const btnDesktop = document.getElementById('btn-3d');
+      const btnMobile = document.getElementById('btn-3d-mobile');
+      map.easeTo({
+        pitch: is3DTilted ? 42 : 0,
+        bearing: is3DTilted ? -12 : 0,
+        duration: reduceMotion ? 0 : 700
+      });
+      if (btnDesktop) {
+        btnDesktop.textContent = is3DTilted ? '🏙️ 3D Tilt: On' : '🏙️ 3D Tilt: Off';
+        btnDesktop.setAttribute('aria-pressed', String(is3DTilted));
+      }
+      if (btnMobile) {
+        btnMobile.textContent = is3DTilted ? '🏙️ 3D' : '🗺️ 2D';
+        btnMobile.setAttribute('aria-pressed', String(is3DTilted));
+      }
+    }
 
     // =========================================================================
-    // 4. STARTING LOCATION (6011 ADDISON RD — SPPD HQ) & ENDING LOCATION (5720 ADDISON RD)
+    // 5. STARTING LOCATION (6011 ADDISON RD — SPPD HQ) & ENDING LOCATION (5720 ADDISON RD)
     // =========================================================================
     let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (SPPD HQ)
     let END_LOCATION   = { lat: 38.89195, lng: -76.90415 }; // 5720 Addison Rd (Seat Pleasant Activity Center)
 
-    // Responsive labels & offset anchors so Start & Finish never collide on small screens
-    const startIcon = L.divIcon({
-      className: 'start-location-pin',
-      html: `
-        <div class="relative flex flex-col items-center">
-          <div class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-blue-950 via-slate-950 to-red-950 border-2 border-amber-400 shadow-[0_0_16px_rgba(59,130,246,0.9)] flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
-            <span>🚓🎅</span>
-            <span class="sm:hidden">START: SPPD HQ</span>
-            <span class="hidden sm:inline">START: SPPD HQ (6011 Addison Rd)</span>
-          </div>
-          <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] border-t-amber-400"></div>
+    const startEl = document.createElement('div');
+    startEl.innerHTML = `
+      <div class="relative flex flex-col items-center cursor-pointer">
+        <div class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-blue-950 via-slate-950 to-red-950 border-2 border-amber-400 shadow-[0_0_18px_rgba(59,130,246,0.9)] flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
+          <span>🚓🎅</span>
+          <span>START: SPPD HQ (6011 Addison Rd)</span>
         </div>
-      `,
-      iconSize: [180, 36],
-      iconAnchor: [90, 38]
-    });
+        <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-amber-400"></div>
+      </div>
+    `;
 
-    const endIcon = L.divIcon({
-      className: 'end-location-pin',
-      html: `
-        <div class="relative flex flex-col items-center">
-          <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-b-[6px] border-b-emerald-400"></div>
-          <div class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-red-950 via-slate-950 to-emerald-950 border-2 border-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.9)] flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
-            <span>🎉🎄</span>
-            <span class="sm:hidden">FINISH: Activity Center</span>
-            <span class="hidden sm:inline">FINISH: Activity Center (5720 Addison Rd)</span>
-          </div>
+    const endEl = document.createElement('div');
+    endEl.innerHTML = `
+      <div class="relative flex flex-col items-center cursor-pointer">
+        <div class="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl bg-gradient-to-r from-red-950 via-slate-950 to-emerald-950 border-2 border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.9)] flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-extrabold text-white whitespace-nowrap">
+          <span>🎉🎄</span>
+          <span>FINISH: Activity Center (5720 Addison Rd)</span>
         </div>
-      `,
-      iconSize: [210, 36],
-      iconAnchor: [105, -2]
-    });
+        <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-emerald-400"></div>
+      </div>
+    `;
 
-    const startMarker = L.marker([START_LOCATION.lat, START_LOCATION.lng], {
-      icon: startIcon,
-      zIndexOffset: 1500
-    }).addTo(map).bindPopup(
-      `<div class="p-1.5">
+    const startPopup = new maplibregl.Popup({ offset: 28 }).setHTML(`
+      <div>
         <div class="font-extrabold text-amber-300 text-sm">🚓🎅 Starting Location — SPPD HQ</div>
         <div class="text-xs text-sky-200 font-semibold mt-0.5">6011 Addison Road, Seat Pleasant, MD 20743</div>
         <div class="text-xs text-slate-300 mt-1">Seat Pleasant Police Department Launch Point</div>
-      </div>`
-    );
+      </div>
+    `);
 
-    const endMarker = L.marker([END_LOCATION.lat, END_LOCATION.lng], {
-      icon: endIcon,
-      zIndexOffset: 1500
-    }).addTo(map).bindPopup(
-      `<div class="p-1.5">
+    const endPopup = new maplibregl.Popup({ offset: 28 }).setHTML(`
+      <div>
         <div class="font-extrabold text-emerald-300 text-sm">🎉🎄 Ending Location — Santa's Party</div>
         <div class="text-xs text-sky-200 font-semibold mt-0.5">5720 Addison Road, Seat Pleasant, MD 20743</div>
         <div class="text-xs text-slate-300 mt-1">Seat Pleasant Activity Center Grand Finale</div>
-      </div>`
-    );
+      </div>
+    `);
+
+    const startMarker = new maplibregl.Marker({ element: startEl, anchor: 'bottom' })
+      .setLngLat([START_LOCATION.lng, START_LOCATION.lat])
+      .setPopup(startPopup)
+      .addTo(map);
+
+    const endMarker = new maplibregl.Marker({ element: endEl, anchor: 'bottom' })
+      .setLngLat([END_LOCATION.lng, END_LOCATION.lat])
+      .setPopup(endPopup)
+      .addTo(map);
 
     async function verifyStartAndEndRooftops() {
       try {
@@ -555,12 +628,12 @@
         if (startData?.candidates?.length > 0) {
           const loc = startData.candidates[0].location;
           START_LOCATION = { lat: loc.y, lng: loc.x };
-          startMarker.setLatLng([loc.y, loc.x]);
+          startMarker.setLngLat([loc.x, loc.y]);
         }
         if (endData?.candidates?.length > 0) {
           const loc = endData.candidates[0].location;
           END_LOCATION = { lat: loc.y, lng: loc.x };
-          endMarker.setLatLng([loc.y, loc.x]);
+          endMarker.setLngLat([loc.x, loc.y]);
         }
       } catch (err) {
         console.warn('Using verified default coordinates for 6011 and 5720 Addison Rd:', err);
@@ -569,10 +642,9 @@
     verifyStartAndEndRooftops();
 
     // =========================================================================
-    // 5. FESTIVE WINTER WONDERLAND VILLAGE PROPS
+    // 6. FESTIVE WINTER WONDERLAND VILLAGE PROPS
     // =========================================================================
-    const festiveDecorGroup = L.layerGroup().addTo(map);
-
+    const decorMarkers = [];
     const winterProps = [
       { coords: [38.8998, -76.8965], emoji: "⛄" },
       { coords: [38.8910, -76.8980], emoji: "🎄" },
@@ -584,18 +656,18 @@
 
     winterProps.forEach((prop, i) => {
       const delay = (i * 0.22).toFixed(2);
-      const propIcon = L.divIcon({
-        className: '',
-        html: `
-          <div class="winter-prop flex flex-col items-center" style="animation-delay:${delay}s;">
-            <span class="text-lg sm:text-2xl select-none">${prop.emoji}</span>
-            <span class="w-4 sm:w-5 h-1 sm:h-1.5 rounded-full bg-white/85 shadow-[0_0_8px_#fff] -mt-1"></span>
-          </div>
-        `,
-        iconSize: [28, 28],
-        iconAnchor: [14, 14]
-      });
-      L.marker(prop.coords, { icon: propIcon, interactive: false }).addTo(festiveDecorGroup);
+      const el = document.createElement('div');
+      el.className = 'pointer-events-none';
+      el.innerHTML = `
+        <div class="winter-prop flex flex-col items-center" style="animation-delay:${delay}s;">
+          <span class="text-lg sm:text-2xl select-none">${prop.emoji}</span>
+          <span class="w-4 h-1 sm:w-5 sm:h-1.5 rounded-full bg-white/85 shadow-[0_0_8px_#fff] -mt-1"></span>
+        </div>
+      `;
+      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([prop.coords[1], prop.coords[0]])
+        .addTo(map);
+      decorMarkers.push(marker);
     });
 
     let decorEnabled = true;
@@ -603,35 +675,43 @@
       decorEnabled = !decorEnabled;
       const btnDesktop = document.getElementById('btn-decor');
       const btnMobile = document.getElementById('btn-decor-mobile');
+      decorMarkers.forEach(m => {
+        if (decorEnabled) m.addTo(map);
+        else m.remove();
+      });
       if (decorEnabled) {
-        festiveDecorGroup.addTo(map);
         if (btnDesktop) {
           btnDesktop.textContent = '🎄 Street Decor: On';
           btnDesktop.setAttribute('aria-pressed', 'true');
         }
-        if (btnMobile) btnMobile.classList.remove('opacity-50');
+        if (btnMobile) {
+          btnMobile.textContent = '🎄 On';
+          btnMobile.setAttribute('aria-pressed', 'true');
+        }
       } else {
-        map.removeLayer(festiveDecorGroup);
         if (btnDesktop) {
           btnDesktop.textContent = '🎄 Street Decor: Off';
           btnDesktop.setAttribute('aria-pressed', 'false');
         }
-        if (btnMobile) btnMobile.classList.add('opacity-50');
+        if (btnMobile) {
+          btnMobile.textContent = '🎄 Off';
+          btnMobile.setAttribute('aria-pressed', 'false');
+        }
       }
     }
 
     // =========================================================================
-    // 6. LIVE GEOTAB GPS CONNECTION (ACTIVATES SANTA ON MAIN MAP WHEN LIVE)
+    // 7. LIVE GEOTAB GPS CONNECTION (ACTIVATES SANTA ON MAIN MAP WHEN LIVE)
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
     let geotabPollTimer = null;
 
-    const santaEscortIcon = L.divIcon({
-      className: 'santa-escort-marker',
-      html: `
+    function createSantaEscortElement() {
+      const el = document.createElement('div');
+      el.innerHTML = `
         <div class="sleigh-float relative flex flex-col items-center">
-          <div class="px-2 py-0.5 rounded-full bg-slate-950/95 border-2 border-amber-400 text-[9px] sm:text-[10px] font-extrabold text-amber-300 whitespace-nowrap shadow-md mb-1">
+          <div class="px-2 py-0.5 sm:px-2.5 rounded-full bg-slate-950/95 border-2 border-amber-400 text-[9px] sm:text-[10px] font-extrabold text-amber-300 whitespace-nowrap shadow-md mb-1">
             🎅 SANTA &amp; SPPD ESCORT
           </div>
           <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.85)] flex items-center justify-center">
@@ -643,34 +723,32 @@
             <span class="text-base sm:text-lg -ml-1">🚓</span>
           </div>
         </div>
-      `,
-      iconSize: [140, 72],
-      iconAnchor: [70, 42]
-    });
+      `;
+      return el;
+    }
 
     function glideMarkerToLiveGPS(targetLat, targetLng, durationMs = 3800) {
       if (!liveSantaMarker) {
-        liveSantaMarker = L.marker([targetLat, targetLng], {
-          icon: santaEscortIcon,
-          zIndexOffset: 2000
-        }).addTo(map);
+        liveSantaMarker = new maplibregl.Marker({ element: createSantaEscortElement(), anchor: 'center' })
+          .setLngLat([targetLng, targetLat])
+          .addTo(map);
         return;
       }
 
       if (liveGlideFrame) cancelAnimationFrame(liveGlideFrame);
-      const startLatLng = liveSantaMarker.getLatLng();
+      const startLngLat = liveSantaMarker.getLngLat();
 
       if (reduceMotion) {
-        liveSantaMarker.setLatLng([targetLat, targetLng]);
+        liveSantaMarker.setLngLat([targetLng, targetLat]);
         return;
       }
 
       const startTime = performance.now();
       function animateGlide(now) {
         const progress = Math.min(1, (now - startTime) / durationMs);
-        const lat = startLatLng.lat + (targetLat - startLatLng.lat) * progress;
-        const lng = startLatLng.lng + (targetLng - startLatLng.lng) * progress;
-        liveSantaMarker.setLatLng([lat, lng]);
+        const lat = startLngLat.lat + (targetLat - startLngLat.lat) * progress;
+        const lng = startLngLat.lng + (targetLng - startLngLat.lng) * progress;
+        liveSantaMarker.setLngLat([lng, lat]);
         if (progress < 1) {
           liveGlideFrame = requestAnimationFrame(animateGlide);
         }
@@ -688,7 +766,6 @@
       if (geotabPollTimer) clearInterval(geotabPollTimer);
 
       document.getElementById('north-pole-minimap-card').classList.add('hidden');
-      document.getElementById('north-pole-mobile-pill').classList.add('hidden');
       document.getElementById('status-dot').className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399] shrink-0';
       document.getElementById('status-headline').textContent = 'Status: Live in Seat Pleasant!';
 
@@ -720,14 +797,10 @@
       }
       if (liveGlideFrame) cancelAnimationFrame(liveGlideFrame);
       if (liveSantaMarker) {
-        map.removeLayer(liveSantaMarker);
+        liveSantaMarker.remove();
         liveSantaMarker = null;
       }
-      if (window.innerWidth < 640) {
-        document.getElementById('north-pole-mobile-pill').classList.remove('hidden');
-      } else {
-        document.getElementById('north-pole-minimap-card').classList.remove('hidden');
-      }
+      document.getElementById('north-pole-minimap-card').classList.remove('hidden');
       document.getElementById('status-dot').className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0';
       document.getElementById('status-headline').textContent = 'Status: At North Pole';
     }
@@ -746,7 +819,7 @@
     }
 
     // =========================================================================
-    // 7. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
+    // 8. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
     // =========================================================================
     const EVENT_TARGET = new Date('2026-12-23T18:00:00-05:00').getTime();
 
@@ -767,7 +840,7 @@
     setInterval(updateCountdown, 1000);
 
     // =========================================================================
-    // 8. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
+    // 9. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
     // =========================================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
@@ -779,11 +852,12 @@
     window.addEventListener('resize', resizeSnow);
     resizeSnow();
 
-    const flakes = Array.from({ length: 85 }, () => ({
+    const flakeCount = window.innerWidth < 640 ? 55 : 95;
+    const flakes = Array.from({ length: flakeCount }, () => ({
       x: Math.random() * window.innerWidth,
       y: Math.random() * window.innerHeight,
-      r: 1.4 + Math.random() * 2.8,
-      speedY: 0.7 + Math.random() * 1.4,
+      r: 1.4 + Math.random() * 3.0,
+      speedY: 0.7 + Math.random() * 1.5,
       speedX: -0.45 + Math.random() * 0.9
     }));
 
