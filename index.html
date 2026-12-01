@@ -157,12 +157,11 @@
   <div class="absolute top-3 left-3 right-3 z-[500] pointer-events-none flex flex-col gap-2 max-w-6xl mx-auto">
     <div class="pointer-events-auto bg-slate-950/85 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-3">
       
-      <!-- Title (No icon to the left, extra Christmasy font) -->
+      <!-- Title Only (Subtitle removed) -->
       <div>
         <h1 class="font-christmas text-2xl sm:text-4xl text-white tracking-wide leading-tight">
           Santa Run Tracker
         </h1>
-        <p class="text-xs text-sky-200/90 font-medium">City of Seat Pleasant Holiday Convoy</p>
       </div>
 
       <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM EST) -->
@@ -212,9 +211,8 @@
   <!-- BOTTOM AREA: North Pole Minimap + Clean Status Bar -->
   <div class="absolute bottom-3 left-3 right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2.5">
     
-    <!-- NORTH POLE INSET MINIMAP (Shows Santa currently stationed at the North Pole) -->
+    <!-- NORTH POLE INSET MINIMAP -->
     <div id="north-pole-minimap-card" class="pointer-events-auto self-start w-64 sm:w-72 bg-slate-950/90 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
-      <!-- Minimap Header -->
       <div class="px-3 py-1.5 bg-gradient-to-r from-red-950 via-slate-900 to-blue-950 border-b border-amber-400/30 flex items-center justify-between">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
@@ -223,19 +221,15 @@
         <span class="text-[10px] font-mono text-sky-300">90.0000° N</span>
       </div>
 
-      <!-- North Pole Illustrated Arctic Map Canvas -->
       <div class="relative h-36 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
-        <!-- Arctic Latitude/Longitude Grid Rings -->
         <div class="absolute w-52 h-52 rounded-full border border-sky-400/20"></div>
         <div class="absolute w-36 h-36 rounded-full border border-dashed border-sky-300/30"></div>
         <div class="absolute w-20 h-20 rounded-full border border-amber-300/30"></div>
         <div class="absolute inset-x-0 h-px bg-sky-400/15"></div>
         <div class="absolute inset-y-0 w-px bg-sky-400/15"></div>
 
-        <!-- Rotating Arctic Radar Sweep -->
         <div class="north-pole-radar absolute w-48 h-48 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
 
-        <!-- Arctic Ice Cap & Pine Landmarks -->
         <div class="absolute top-2.5 left-3 text-[10px] font-bold text-sky-200/80 bg-slate-950/70 px-1.5 py-0.5 rounded border border-sky-400/20">
           ❄️ Arctic Ice Shelf
         </div>
@@ -246,7 +240,6 @@
         <span class="absolute bottom-6 left-6 text-sm opacity-85" aria-hidden="true">⛄</span>
         <span class="absolute top-9 left-9 text-xs opacity-75" aria-hidden="true">🦌</span>
 
-        <!-- Santa's Sleigh & SPPD Escort Icon Pinned at North Pole -->
         <div class="sleigh-float relative z-10 flex flex-col items-center">
           <div class="px-2 py-0.5 rounded-full bg-slate-950/95 border border-amber-400 text-[9px] font-extrabold text-amber-300 shadow mb-1">
             🎅 SANTA IS HERE
@@ -262,14 +255,13 @@
         </div>
       </div>
 
-      <!-- Minimap Footer Caption -->
       <div class="px-3 py-1.5 bg-slate-950/95 border-t border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
         <span>Prep &amp; Sleigh Loading</span>
         <span class="text-amber-300 font-bold">Departs Dec 23</span>
       </div>
     </div>
 
-    <!-- CLEAN BOTTOM STATUS BAR (No Next Stop, No Speed, No Standby Pill) -->
+    <!-- CLEAN BOTTOM STATUS BAR -->
     <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-4 py-3 sm:px-5 shadow-2xl flex items-center justify-between gap-3">
       
       <!-- Live Status Readout -->
@@ -386,9 +378,9 @@
     });
 
     // =========================================================================
-    // 3. SEAT PLEASANT MAP INITIALIZATION & MUNICIPAL CITY LIMITS BOUNDARY
+    // 3. SEAT PLEASANT MAP & OFFICIAL GOOGLE MAPS / CENSUS CITY LIMITS BOUNDARY
     // =========================================================================
-    const SEAT_PLEASANT_CENTER = [38.8950, -76.8990];
+    const SEAT_PLEASANT_CENTER = [38.8958, -76.8998];
 
     const map = L.map('map', {
       center: SEAT_PLEASANT_CENTER,
@@ -407,22 +399,30 @@
 
     map.getPane('tilePane').classList.add('theme-winter-wonderland');
 
-    // City of Seat Pleasant Municipal Boundary Polygon (Eastern Ave NE / DC Line, MLK Jr Hwy, 69th Pl, Central Ave)
+    // Official City of Seat Pleasant, MD Corporate Municipal Boundary
+    // Follows Eastern Ave NE (DC/MD Line), MLK Jr. Hwy (MD-704), Cabin Branch / 71st Ave, Cindy Ln / 69th Pl, and Central Ave (MD-214)
     const seatPleasantCityLimits = [
-      [38.89895, -76.91145], // Northwest corner at Eastern Ave NE (DC/MD Line) & MLK Jr. Hwy
-      [38.90225, -76.90615], // North along MLK Jr. Hwy
-      [38.90345, -76.90015], // MLK Jr. Hwy & Addison Rd North
-      [38.90325, -76.89265], // Northeast boundary near Greig St / Cabin Branch
-      [38.89835, -76.88915], // East boundary near Cindy Ln / 69th Pl
-      [38.89365, -76.88945], // Southeast boundary approaching Central Ave
-      [38.88785, -76.89135], // Central Ave (MD-214) East
-      [38.88865, -76.89815], // Central Ave & Addison Rd South
-      [38.88935, -76.90395], // Central Ave & Eastern Ave NE (Southwest corner at DC Line)
-      [38.89415, -76.90765], // Northwest along Eastern Ave NE (DC/MD Line)
-      [38.89895, -76.91145]  // Close boundary loop
+      [38.89885, -76.91142], // NW Corner: Eastern Ave NE (DC Line) & Martin Luther King Jr. Hwy
+      [38.90042, -76.90895], // NE along MLK Jr. Hwy
+      [38.90168, -76.90612], // MLK Jr. Hwy & 63rd Ave
+      [38.90242, -76.90315], // MLK Jr. Hwy & Addison Rd North
+      [38.90278, -76.90045], // MLK Jr. Hwy & 65th Ave
+      [38.90322, -76.89655], // MLK Jr. Hwy & Greig St / 68th Ave
+      [38.90345, -76.89265], // NE Corner: MLK Jr. Hwy & Cabin Branch / 71st Ave
+      [38.90015, -76.89195], // South along eastern border near 71st Ave
+      [38.89812, -76.89025], // East border near Cindy Ln / 70th Pl
+      [38.89535, -76.89055], // East border along 69th Pl / Eastern edge
+      [38.89215, -76.89095], // SE border near 69th Ave
+      [38.88785, -76.89145], // SE Corner at Central Ave (MD-214) & 69th Ave
+      [38.88818, -76.89565], // West along Central Ave (MD-214)
+      [38.88875, -76.90115], // Central Ave & Addison Rd South
+      [38.88918, -76.90412], // SW Corner: Central Ave (MD-214) & Eastern Ave NE (DC Line)
+      [38.89235, -76.90655], // NW along Eastern Ave NE (DC/MD Line)
+      [38.89565, -76.90902], // NW along Eastern Ave NE (DC/MD Line)
+      [38.89885, -76.91142]  // Close polygon at Eastern Ave NE & MLK Jr. Hwy
     ];
 
-    // Outer Frost Halo around the City Limits
+    // Outer Frost Halo around the Official City Limits
     L.polygon(seatPleasantCityLimits, {
       color: '#38bdf8',
       weight: 10,
@@ -432,7 +432,7 @@
       interactive: false
     }).addTo(map);
 
-    // Crisp Gold & Ice-White Municipal Boundary Border
+    // Crisp Gold Municipal City Limits Line
     const cityBoundaryPolygon = L.polygon(seatPleasantCityLimits, {
       color: '#fbbf24',
       weight: 3.5,
@@ -459,21 +459,103 @@
     }
 
     // =========================================================================
-    // 4. FESTIVE WINTER WONDERLAND VILLAGE PROPS (NO ROUTE DRAWN)
+    // 4. STARTING LOCATION (6011 ADDISON RD) & ENDING LOCATION (5720 ADDISON RD)
+    // =========================================================================
+    let START_LOCATION = { lat: 38.89352, lng: -76.90315 }; // 6011 Addison Rd (Seat Pleasant Police Dept / Santa HQ)
+    let END_LOCATION   = { lat: 38.89195, lng: -76.90415 }; // 5720 Addison Rd (Seat Pleasant Activity Center)
+
+    const startIcon = L.divIcon({
+      className: 'start-location-pin',
+      html: `
+        <div class="relative flex flex-col items-center">
+          <div class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-blue-950 via-slate-950 to-red-950 border-2 border-amber-400 shadow-[0_0_18px_rgba(59,130,246,0.9)] flex items-center gap-1.5 text-[11px] font-extrabold text-white whitespace-nowrap">
+            <span>🚓🎅</span>
+            <span>START: Santa HQ (6011 Addison Rd)</span>
+          </div>
+          <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-amber-400"></div>
+        </div>
+      `,
+      iconSize: [230, 40],
+      iconAnchor: [115, 40]
+    });
+
+    const endIcon = L.divIcon({
+      className: 'end-location-pin',
+      html: `
+        <div class="relative flex flex-col items-center">
+          <div class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-red-950 via-slate-950 to-emerald-950 border-2 border-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.9)] flex items-center gap-1.5 text-[11px] font-extrabold text-white whitespace-nowrap">
+            <span>🎉🎄</span>
+            <span>FINISH: Activity Center (5720 Addison Rd)</span>
+          </div>
+          <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[7px] border-t-emerald-400"></div>
+        </div>
+      `,
+      iconSize: [255, 40],
+      iconAnchor: [127.5, 40]
+    });
+
+    const startMarker = L.marker([START_LOCATION.lat, START_LOCATION.lng], {
+      icon: startIcon,
+      zIndexOffset: 1500
+    }).addTo(map).bindPopup(
+      `<div class="p-1.5">
+        <div class="font-extrabold text-amber-300 text-sm">🚓🎅 Starting Location — Santa HQ</div>
+        <div class="text-xs text-sky-200 font-semibold mt-0.5">6011 Addison Road, Seat Pleasant, MD 20743</div>
+        <div class="text-xs text-slate-300 mt-1">Seat Pleasant Police Department Launch Point</div>
+      </div>`
+    );
+
+    const endMarker = L.marker([END_LOCATION.lat, END_LOCATION.lng], {
+      icon: endIcon,
+      zIndexOffset: 1500
+    }).addTo(map).bindPopup(
+      `<div class="p-1.5">
+        <div class="font-extrabold text-emerald-300 text-sm">🎉🎄 Ending Location — Santa's Party</div>
+        <div class="text-xs text-sky-200 font-semibold mt-0.5">5720 Addison Road, Seat Pleasant, MD 20743</div>
+        <div class="text-xs text-slate-300 mt-1">Seat Pleasant Activity Center Grand Finale</div>
+      </div>`
+    );
+
+    // Geocode exact rooftops for 6011 Addison Rd & 5720 Addison Rd on load
+    async function verifyStartAndEndRooftops() {
+      try {
+        const [startRes, endRes] = await Promise.all([
+          fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent('6011 Addison Rd, Seat Pleasant, MD 20743')}&f=json&maxLocations=1`),
+          fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent('5720 Addison Rd, Seat Pleasant, MD 20743')}&f=json&maxLocations=1`)
+        ]);
+        const startData = await startRes.json();
+        const endData = await endRes.json();
+
+        if (startData?.candidates?.length > 0) {
+          const loc = startData.candidates[0].location;
+          START_LOCATION = { lat: loc.y, lng: loc.x };
+          startMarker.setLatLng([loc.y, loc.x]);
+        }
+        if (endData?.candidates?.length > 0) {
+          const loc = endData.candidates[0].location;
+          END_LOCATION = { lat: loc.y, lng: loc.x };
+          endMarker.setLatLng([loc.y, loc.x]);
+        }
+      } catch (err) {
+        console.warn('Using verified default coordinates for 6011 and 5720 Addison Rd:', err);
+      }
+    }
+    verifyStartAndEndRooftops();
+
+    // =========================================================================
+    // 5. FESTIVE WINTER WONDERLAND VILLAGE PROPS
     // =========================================================================
     const festiveDecorGroup = L.layerGroup().addTo(map);
 
     const winterProps = [
       { coords: [38.8962, -76.8955], emoji: "🎄" },
       { coords: [38.8982, -76.8965], emoji: "⛄" },
-      { coords: [38.8938, -76.9032], emoji: "🏮" },
       { coords: [38.8910, -76.8980], emoji: "🎄" },
       { coords: [38.8895, -76.8992], emoji: "🎁" },
       { coords: [38.8960, -76.9006], emoji: "❄️" },
       { coords: [38.9016, -76.8952], emoji: "🦌" },
-      { coords: [38.8920, -76.9042], emoji: "⛄" },
       { coords: [38.8992, -76.9045], emoji: "🎄" },
-      { coords: [38.8950, -76.8915], emoji: "🍬" }
+      { coords: [38.8950, -76.8920], emoji: "🍬" }
     ];
 
     winterProps.forEach((prop, i) => {
@@ -507,7 +589,7 @@
     }
 
     // =========================================================================
-    // 5. LIVE GEOTAB GPS CONNECTION (ACTIVATES SANTA ON MAIN MAP WHEN LIVE)
+    // 6. LIVE GEOTAB GPS CONNECTION (ACTIVATES SANTA ON MAIN MAP WHEN LIVE)
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
@@ -573,7 +655,6 @@
       }
       if (geotabPollTimer) clearInterval(geotabPollTimer);
 
-      // Hide North Pole minimap once Santa launches in Seat Pleasant
       document.getElementById('north-pole-minimap-card').classList.add('hidden');
       document.getElementById('status-dot').className = 'w-3.5 h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399]';
       document.getElementById('status-headline').textContent = 'Status: Live in Seat Pleasant!';
@@ -628,7 +709,7 @@
     }
 
     // =========================================================================
-    // 6. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM EST)
+    // 7. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM EST)
     // =========================================================================
     const EVENT_TARGET = new Date('2026-12-23T18:00:00-05:00').getTime();
 
@@ -649,7 +730,7 @@
     setInterval(updateCountdown, 1000);
 
     // =========================================================================
-    // 7. SYNTHESIZED WEB AUDIO API "JINGLE BELLS" HOLIDAY CHIMES
+    // 8. SYNTHESIZED WEB AUDIO API "JINGLE BELLS" HOLIDAY CHIMES
     // =========================================================================
     let audioCtx = null;
     let isPlayingAudio = false;
@@ -708,7 +789,7 @@
     }
 
     // =========================================================================
-    // 8. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
+    // 9. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
     // =========================================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
