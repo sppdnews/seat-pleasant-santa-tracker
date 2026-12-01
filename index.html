@@ -487,7 +487,7 @@
       container: 'map',
       style: 'https://tiles.openfreemap.org/styles/dark',
       center: SEAT_PLEASANT_LNG_LAT,
-      zoom: isMobileScreen ? 14.3 : 15.2,
+      zoom: isMobileScreen ? 14.5 : 15.3,
       pitch: is3DTilted ? 42 : 0,
       bearing: -12,
       antialias: true
@@ -495,31 +495,54 @@
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
-    // Enhance OpenFreeMap Dark Style with Frosted Winter Blue Palette & 3D Snow-Dusted Buildings
+    // Enhance OpenFreeMap Dark Style with High-Contrast White Street Labels & 3D Buildings
     map.on('style.load', () => {
       const style = map.getStyle();
       if (style && style.layers) {
         style.layers.forEach(layer => {
-          // Tint background & landcover to deep midnight winter blue
+          // Deep midnight winter blue background
           if (layer.type === 'background') {
-            map.setPaintProperty(layer.id, 'background-color', '#06152b');
+            map.setPaintProperty(layer.id, 'background-color', '#051224');
           }
           if (layer.type === 'fill' && layer.id.includes('water')) {
             map.setPaintProperty(layer.id, 'fill-color', '#0c3559');
           }
           if (layer.type === 'fill' && (layer.id.includes('park') || layer.id.includes('landuse'))) {
-            map.setPaintProperty(layer.id, 'fill-color', '#0a2239');
+            map.setPaintProperty(layer.id, 'fill-color', '#091e33');
           }
-          // Brighten street lines with crisp icy-blue snow tint
+          // Subtle icy-blue road lines so white street names pop cleanly on top
           if (layer.type === 'line' && (layer.id.includes('road') || layer.id.includes('street') || layer.id.includes('highway'))) {
             try {
-              map.setPaintProperty(layer.id, 'line-color', '#38bdf8');
-              map.setPaintProperty(layer.id, 'line-opacity', 0.45);
+              map.setPaintProperty(layer.id, 'line-color', '#0284c7');
+              map.setPaintProperty(layer.id, 'line-opacity', 0.36);
+            } catch (e) {}
+          }
+          // Make all street & place labels crisp white with a thick dark outline
+          if (layer.type === 'symbol' && layer.layout && layer.layout['text-field']) {
+            try {
+              map.setPaintProperty(layer.id, 'text-color', '#ffffff');
+              map.setPaintProperty(layer.id, 'text-halo-color', '#020817');
+              map.setPaintProperty(layer.id, 'text-halo-width', 2.8);
+              map.setPaintProperty(layer.id, 'text-halo-blur', 0.5);
+              map.setPaintProperty(layer.id, 'text-opacity', 1);
+
+              // Enlarge street labels and make neighborhood side streets appear earlier
+              if (layer.id.includes('road') || layer.id.includes('street') || layer.id.includes('highway') || layer['source-layer'] === 'transportation_name') {
+                map.setLayerZoomRange(layer.id, 12.5, 24);
+                map.setLayoutProperty(layer.id, 'text-size', [
+                  'interpolate',
+                  ['linear'],
+                  ['zoom'],
+                  13, 12,
+                  15, 14.5,
+                  17, 17
+                ]);
+              }
             } catch (e) {}
           }
         });
 
-        // Add 3D Extruded Winter Buildings layer if building source exists
+        // Add 3D Extruded Winter Buildings layer below text labels
         const buildingLayer = style.layers.find(l => l['source-layer'] === 'building');
         if (buildingLayer && buildingLayer.source) {
           const labelLayerId = style.layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field'])?.id;
@@ -531,10 +554,10 @@
               type: 'fill-extrusion',
               minzoom: 13.5,
               paint: {
-                'fill-extrusion-color': '#1e3a5f',
+                'fill-extrusion-color': '#172e4d',
                 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
                 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-                'fill-extrusion-opacity': 0.82
+                'fill-extrusion-opacity': 0.72
               }
             },
             labelLayerId
