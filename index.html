@@ -1,3 +1,14 @@
+In the MapLibre `dark` style, street labels default to muted gray with thin outlines and smaller font sizes, which get washed out once we brighten the road lines to cyan (`#38bdf8`).
+
+Here is what I updated in the `style.load` block to make every Seat Pleasant street name crisp and effortless to read:
+
+* **High-Contrast Pure White Street Labels:** Changed all road/street symbol text (`text-color`) to bright white (`#ffffff`) with a thick midnight-navy halo (`text-halo-color: #020817`, `text-halo-width: 2.8`, `text-halo-blur: 0.5`) so every label stands out cleanly over both the 3D buildings and cyan roads.
+* **Larger Label Sizing & Earlier Zoom Visibility:** Increased street name font sizes across zoom levels (`12px` at zoom 13 up to `17px` at zoom 17) and set `minzoom: 12.5` on street labels so neighborhood side streets appear earlier without having to zoom all the way in.
+* **Subtler Road Line Opacity:** Softened the cyan road lines (`line-opacity: 0.34`, `line-color: #0284c7`) so the glowing road lines don't compete with the white text sitting on top of them.
+
+### Complete Updated `index.html` (High-Contrast Street Labels — Ready to Paste into GitHub)
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -908,3 +919,5 @@
   </script>
 </body>
 </html>
+
+```
