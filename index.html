@@ -39,14 +39,14 @@
       background: #061326;
     }
 
-    /* Position MapLibre navigation controls below top header on mobile & desktop */
+    /* Position MapLibre navigation controls cleanly below the header card */
     .maplibregl-ctrl-top-right {
-      top: 118px !important;
+      top: 132px !important;
       right: 8px !important;
     }
-    @media (min-width: 640px) {
+    @media (min-width: 768px) {
       .maplibregl-ctrl-top-right {
-        top: 124px !important;
+        top: 138px !important;
         right: 14px !important;
       }
     }
@@ -176,78 +176,64 @@
   <!-- Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- TOP OVERLAY: Mobile-Responsive Header, Countdown & Controls -->
+  <!-- TOP OVERLAY: Clean Two-Row Layout (Zero Overlap on Any Screen Size) -->
   <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto">
-    <div class="pointer-events-auto bg-slate-950/88 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col gap-2">
       
-      <!-- Row 1 (Mobile) / Left (Desktop): SPPD Logo + Title + Mobile Compact Toggles -->
+      <!-- ROW 1: SPPD Logo + Title (Left) & Compact Toggle Buttons (Right) -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
           <img
             src="sppd-logo-santa.jpg"
             alt="Seat Pleasant Police Department Santa Patch"
-            class="w-11 h-11 sm:w-20 sm:h-20 md:w-24 md:h-24 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
+            class="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
           />
-          <h1 class="font-christmas text-xl sm:text-3xl md:text-4xl text-white tracking-wide leading-tight truncate">
+          <h1 class="font-christmas text-lg sm:text-3xl text-white tracking-wide leading-tight truncate">
             SPPD Santa Run Tracker
           </h1>
         </div>
 
-        <!-- Mobile-only compact toggles -->
-        <div class="flex sm:hidden items-center gap-1 shrink-0">
-          <button id="btn-3d-mobile" onclick="toggle3DTilt()" aria-pressed="true" title="Toggle 3D Tilt" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/30">
-            🏙️ 3D
+        <!-- Action Toggles (Compact & Non-Wrapping) -->
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition whitespace-nowrap">
+            🏙️ 3D: On
           </button>
-          <button id="btn-motion-mobile" onclick="toggleReducedMotion()" aria-pressed="false" title="Toggle Motion" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500/20 text-sky-200 border border-sky-400/30">
-            ✨ On
-          </button>
-          <button id="btn-decor-mobile" onclick="toggleFestiveDecor()" aria-pressed="true" title="Toggle Street Decor" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/25 text-emerald-200 border border-emerald-400/40">
-            🎄 On
-          </button>
-        </div>
-      </div>
-
-      <!-- Row 2 (Mobile) / Right (Desktop): Countdown + Desktop Toggles -->
-      <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 border-t border-slate-800/80 pt-1.5 sm:border-t-0 sm:pt-0">
-        <!-- Event Countdown Timer (December 23, 2026 @ 6:00 PM) -->
-        <div class="flex items-center justify-between sm:justify-start w-full sm:w-auto gap-2 bg-slate-900/90 border border-sky-400/30 rounded-xl px-2.5 py-1 sm:px-3 sm:py-1.5" aria-label="Event Countdown">
-          <div class="text-left sm:text-right mr-1">
-            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-sky-300 font-bold">Launch</div>
-            <div class="text-[11px] sm:text-xs text-slate-300 font-semibold">Dec 23 &bull; 6:00 PM</div>
-          </div>
-          <div class="flex items-center gap-1 sm:gap-1.5 text-center font-mono">
-            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
-              <span id="cd-days" class="text-xs sm:text-base font-extrabold text-amber-400">00</span>
-              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Days</span>
-            </div>
-            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
-              <span id="cd-hours" class="text-xs sm:text-base font-extrabold text-amber-400">00</span>
-              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Hrs</span>
-            </div>
-            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
-              <span id="cd-mins" class="text-xs sm:text-base font-extrabold text-amber-400">00</span>
-              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Min</span>
-            </div>
-            <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded border border-slate-800">
-              <span id="cd-secs" class="text-xs sm:text-base font-extrabold text-sky-300">00</span>
-              <span class="block text-[8px] sm:text-[9px] uppercase text-slate-400">Sec</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Desktop Action Toggles -->
-        <div class="hidden sm:flex items-center gap-1.5 shrink-0">
-          <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition">
-            🏙️ 3D Tilt: On
-          </button>
-          <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition">
+          <button id="btn-motion" onclick="toggleReducedMotion()" aria-pressed="false" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/30 transition whitespace-nowrap">
             ✨ Motion: On
           </button>
-          <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition">
-            🎄 Street Decor: On
+          <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition whitespace-nowrap">
+            🎄 Decor: On
           </button>
         </div>
       </div>
+
+      <!-- ROW 2: Dedicated Event Countdown Strip (December 23, 2026 @ 6:00 PM) -->
+      <div class="flex items-center justify-between bg-slate-900/90 border border-sky-400/25 rounded-xl px-2.5 py-1 sm:px-3.5 sm:py-1.5" aria-label="Event Countdown">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <span class="text-[10px] sm:text-xs uppercase tracking-wider text-sky-300 font-extrabold">Launch Countdown</span>
+          <span class="text-slate-600">&bull;</span>
+          <span class="text-[11px] sm:text-xs text-slate-200 font-semibold">Dec 23 at 6:00 PM</span>
+        </div>
+        <div class="flex items-center gap-1 sm:gap-2 text-center font-mono">
+          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
+            <span id="cd-days" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
+            <span class="text-[9px] uppercase text-slate-400">d</span>
+          </div>
+          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
+            <span id="cd-hours" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
+            <span class="text-[9px] uppercase text-slate-400">h</span>
+          </div>
+          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
+            <span id="cd-mins" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
+            <span class="text-[9px] uppercase text-slate-400">m</span>
+          </div>
+          <div class="bg-slate-950 px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded border border-slate-800 flex items-baseline gap-1">
+            <span id="cd-secs" class="text-xs sm:text-sm font-extrabold text-sky-300">00</span>
+            <span class="text-[9px] uppercase text-slate-400">s</span>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 
@@ -397,7 +383,7 @@
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
           <h3 class="font-bold text-sky-300 uppercase tracking-wider text-xs">3. Public CivicPlus Website Iframe Embed Code</h3>
           <textarea id="embed-code-box" readonly rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-mono text-[11px] text-emerald-300"><div style="width:100%;max-width:1200px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
-  <iframe src="https://YOUR-GITHUB-USERNAME.github.io/seat-pleasant-santa-tracker/" width="100%" height="700" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
+  <iframe src="https://sppdnews.github.io/seat-pleasant-santa-tracker/" width="100%" height="700" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
 </div></textarea>
         </div>
       </div>
@@ -439,29 +425,20 @@
     let snowEnabled = !reduceMotion;
 
     function syncMotionUI() {
-      const btnDesktop = document.getElementById('btn-motion');
-      const btnMobile = document.getElementById('btn-motion-mobile');
+      const btn = document.getElementById('btn-motion');
       if (reduceMotion) {
         document.body.classList.add('reduce-motion');
         snowEnabled = false;
-        if (btnDesktop) {
-          btnDesktop.textContent = '✨ Motion: Reduced';
-          btnDesktop.setAttribute('aria-pressed', 'true');
-        }
-        if (btnMobile) {
-          btnMobile.textContent = '✨ Off';
-          btnMobile.setAttribute('aria-pressed', 'true');
+        if (btn) {
+          btn.textContent = '✨ Motion: Off';
+          btn.setAttribute('aria-pressed', 'true');
         }
       } else {
         document.body.classList.remove('reduce-motion');
         snowEnabled = true;
-        if (btnDesktop) {
-          btnDesktop.textContent = '✨ Motion: On';
-          btnDesktop.setAttribute('aria-pressed', 'false');
-        }
-        if (btnMobile) {
-          btnMobile.textContent = '✨ On';
-          btnMobile.setAttribute('aria-pressed', 'false');
+        if (btn) {
+          btn.textContent = '✨ Motion: On';
+          btn.setAttribute('aria-pressed', 'false');
         }
       }
     }
@@ -477,7 +454,7 @@
     });
 
     // =========================================================================
-    // 4. MAPLIBRE GL JS 3D VECTOR MAP INITIALIZATION (Note: [lng, lat] order!)
+    // 4. MAPLIBRE GL JS 3D VECTOR MAP INITIALIZATION (Zoomed Out One Step)
     // =========================================================================
     const isMobileScreen = window.innerWidth < 640;
     const SEAT_PLEASANT_LNG_LAT = [-76.9018, 38.8932];
@@ -487,7 +464,7 @@
       container: 'map',
       style: 'https://tiles.openfreemap.org/styles/dark',
       center: SEAT_PLEASANT_LNG_LAT,
-      zoom: isMobileScreen ? 14.5 : 15.3,
+      zoom: isMobileScreen ? 13.5 : 14.3,
       pitch: is3DTilted ? 42 : 0,
       bearing: -12,
       antialias: true
@@ -500,7 +477,6 @@
       const style = map.getStyle();
       if (style && style.layers) {
         style.layers.forEach(layer => {
-          // Deep midnight winter blue background
           if (layer.type === 'background') {
             map.setPaintProperty(layer.id, 'background-color', '#051224');
           }
@@ -510,14 +486,12 @@
           if (layer.type === 'fill' && (layer.id.includes('park') || layer.id.includes('landuse'))) {
             map.setPaintProperty(layer.id, 'fill-color', '#091e33');
           }
-          // Subtle icy-blue road lines so white street names pop cleanly on top
           if (layer.type === 'line' && (layer.id.includes('road') || layer.id.includes('street') || layer.id.includes('highway'))) {
             try {
               map.setPaintProperty(layer.id, 'line-color', '#0284c7');
               map.setPaintProperty(layer.id, 'line-opacity', 0.36);
             } catch (e) {}
           }
-          // Make all street & place labels crisp white with a thick dark outline
           if (layer.type === 'symbol' && layer.layout && layer.layout['text-field']) {
             try {
               map.setPaintProperty(layer.id, 'text-color', '#ffffff');
@@ -526,7 +500,6 @@
               map.setPaintProperty(layer.id, 'text-halo-blur', 0.5);
               map.setPaintProperty(layer.id, 'text-opacity', 1);
 
-              // Enlarge street labels and make neighborhood side streets appear earlier
               if (layer.id.includes('road') || layer.id.includes('street') || layer.id.includes('highway') || layer['source-layer'] === 'transportation_name') {
                 map.setLayerZoomRange(layer.id, 12.5, 24);
                 map.setLayoutProperty(layer.id, 'text-size', [
@@ -542,7 +515,6 @@
           }
         });
 
-        // Add 3D Extruded Winter Buildings layer below text labels
         const buildingLayer = style.layers.find(l => l['source-layer'] === 'building');
         if (buildingLayer && buildingLayer.source) {
           const labelLayerId = style.layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field'])?.id;
@@ -552,7 +524,7 @@
               source: buildingLayer.source,
               'source-layer': 'building',
               type: 'fill-extrusion',
-              minzoom: 13.5,
+              minzoom: 13.0,
               paint: {
                 'fill-extrusion-color': '#172e4d',
                 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 10],
@@ -568,20 +540,15 @@
 
     function toggle3DTilt() {
       is3DTilted = !is3DTilted;
-      const btnDesktop = document.getElementById('btn-3d');
-      const btnMobile = document.getElementById('btn-3d-mobile');
+      const btn = document.getElementById('btn-3d');
       map.easeTo({
         pitch: is3DTilted ? 42 : 0,
         bearing: is3DTilted ? -12 : 0,
         duration: reduceMotion ? 0 : 700
       });
-      if (btnDesktop) {
-        btnDesktop.textContent = is3DTilted ? '🏙️ 3D Tilt: On' : '🏙️ 3D Tilt: Off';
-        btnDesktop.setAttribute('aria-pressed', String(is3DTilted));
-      }
-      if (btnMobile) {
-        btnMobile.textContent = is3DTilted ? '🏙️ 3D' : '🗺️ 2D';
-        btnMobile.setAttribute('aria-pressed', String(is3DTilted));
+      if (btn) {
+        btn.textContent = is3DTilted ? '🏙️ 3D: On' : '🏙️ 3D: Off';
+        btn.setAttribute('aria-pressed', String(is3DTilted));
       }
     }
 
@@ -696,30 +663,14 @@
     let decorEnabled = true;
     function toggleFestiveDecor() {
       decorEnabled = !decorEnabled;
-      const btnDesktop = document.getElementById('btn-decor');
-      const btnMobile = document.getElementById('btn-decor-mobile');
+      const btn = document.getElementById('btn-decor');
       decorMarkers.forEach(m => {
         if (decorEnabled) m.addTo(map);
         else m.remove();
       });
-      if (decorEnabled) {
-        if (btnDesktop) {
-          btnDesktop.textContent = '🎄 Street Decor: On';
-          btnDesktop.setAttribute('aria-pressed', 'true');
-        }
-        if (btnMobile) {
-          btnMobile.textContent = '🎄 On';
-          btnMobile.setAttribute('aria-pressed', 'true');
-        }
-      } else {
-        if (btnDesktop) {
-          btnDesktop.textContent = '🎄 Street Decor: Off';
-          btnDesktop.setAttribute('aria-pressed', 'false');
-        }
-        if (btnMobile) {
-          btnMobile.textContent = '🎄 Off';
-          btnMobile.setAttribute('aria-pressed', 'false');
-        }
+      if (btn) {
+        btn.textContent = decorEnabled ? '🎄 Decor: On' : '🎄 Decor: Off';
+        btn.setAttribute('aria-pressed', String(decorEnabled));
       }
     }
 
@@ -908,5 +859,3 @@
   </script>
 </body>
 </html>
-
-```
