@@ -70,14 +70,15 @@
       border: 2px solid rgba(224, 242, 254, 0.35);
     }
 
-    #snow-canvas {
+    #snow-canvas, #confetti-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 400;
     }
+    #snow-canvas { z-index: 400; }
+    #confetti-canvas { z-index: 410; }
 
     .font-christmas {
       font-family: 'Berkshire Swash', 'Mountains of Christmas', cursive;
@@ -113,6 +114,11 @@
     .sppd-strobe-blue { animation: strobeBlue 0.45s infinite; }
     .sleigh-float { animation: sleighFloat 2.2s ease-in-out infinite; }
     .north-pole-radar { animation: radarSweep 6s linear infinite; }
+
+    .santa-heading-rotator {
+      transition: transform 0.8s ease-out;
+      will-change: transform;
+    }
 
     body.reduce-motion .winter-prop,
     body.reduce-motion .sppd-strobe-red,
@@ -165,8 +171,9 @@
   <!-- Frosted Window Vignette -->
   <div id="frost-vignette" aria-hidden="true"></div>
 
-  <!-- Falling Snow Canvas -->
+  <!-- Falling Snow & Finale Confetti Canvases -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
   <!-- TOP OVERLAY: Separate Header Card & Countdown Bar -->
   <div class="fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
@@ -184,8 +191,11 @@
         </h1>
       </div>
 
-      <!-- Action Toggles + Staff Button -->
+      <!-- Action Toggles + Auto-Follow + Staff Button -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btn-follow" onclick="toggleAutoFollow()" aria-pressed="true" class="hidden px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-500/30 hover:bg-amber-500/45 text-amber-200 border border-amber-400/60 transition whitespace-nowrap">
+          🎯 Follow: On
+        </button>
         <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition whitespace-nowrap">
           🏙️ 3D: On
         </button>
@@ -233,6 +243,18 @@
   <!-- BOTTOM AREA: Pinned Safely Inside Viewport with Safe-Area Padding -->
   <div style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));" class="fixed bottom-0 left-2 right-2 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
     
+    <!-- SANTA SPOTTED SOCIAL PROMPT (Dismissible, appears when Santa is live) -->
+    <div id="santa-spotted-card" class="hidden pointer-events-auto self-end bg-gradient-to-r from-red-950/95 via-slate-950/95 to-emerald-950/95 backdrop-blur-md border border-amber-400/60 rounded-2xl px-3.5 py-2 shadow-xl flex items-center gap-3 max-w-md">
+      <span class="text-lg shrink-0">📸</span>
+      <div class="text-[11px] sm:text-xs text-slate-100 leading-snug">
+        <span class="font-extrabold text-amber-300">Santa Spotted?</span> Tag
+        <a href="https://www.instagram.com/sppdnews/" target="_blank" rel="noopener noreferrer" class="font-extrabold text-white underline decoration-amber-400">@SPPDNews</a>
+        &amp; use
+        <button onclick="copyHashtag()" id="btn-copy-hashtag" class="font-extrabold text-sky-300 hover:text-amber-300 underline decoration-dotted cursor-pointer">#SPPDSantaRun</button>!
+      </div>
+      <button onclick="dismissSantaSpotted()" aria-label="Dismiss Santa Spotted banner" class="text-slate-400 hover:text-white text-base font-bold px-1 shrink-0">&times;</button>
+    </div>
+
     <!-- NORTH POLE INSET MINIMAP -->
     <div id="north-pole-minimap-card" class="pointer-events-auto self-start w-44 sm:w-64 bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
       <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-gradient-to-r from-red-950 via-slate-900 to-blue-950 border-b border-amber-400/30 flex items-center justify-between gap-1">
@@ -385,6 +407,8 @@
     // =========================================================================
     const PROXY_WORKER_URL = "https://sppd-santa-proxy.sppdnews.workers.dev";
     const DEFAULT_DEVICE_ID = "b5C1";
+    const STALE_GPS_THRESHOLD_MS = 45000; // 45 seconds without a fresh Geotab ping
+    const FINALE_RADIUS_METERS = 45;     // Tight ~145 ft radius around 5720 Addison Rd
 
     // =========================================================================
     // 1. SEPARATE PUBLIC VIEW FROM STAFF CONTROLS (?staff=1)
@@ -399,7 +423,7 @@
     document.getElementById('input-geotab-url').value = PROXY_WORKER_URL;
 
     // =========================================================================
-    // 2. NORTH POLE MINIMAP COLLAPSE / EXPAND TOGGLE
+    // 2. NORTH POLE MINIMAP & SOCIAL BANNER HELPERS
     // =========================================================================
     let minimapCollapsed = false;
     function toggleNorthPoleMinimap() {
@@ -412,6 +436,23 @@
       } else {
         body.classList.remove('hidden');
         btn.textContent = '–';
+      }
+    }
+
+    let santaSpottedDismissed = false;
+    function dismissSantaSpotted() {
+      santaSpottedDismissed = true;
+      document.getElementById('santa-spotted-card').classList.add('hidden');
+    }
+
+    function copyHashtag() {
+      const btn = document.getElementById('btn-copy-hashtag');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('#SPPDSantaRun').catch(() => {});
+      }
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = '#SPPDSantaRun'; }, 1800);
       }
     }
 
@@ -460,6 +501,7 @@
     let is3DTilted = !reduceMotion;
     let isMapStyleReady = false;
     let pendingTrailCoords = [];
+    let autoFollowSanta = true;
 
     const map = new maplibregl.Map({
       container: 'map',
@@ -472,6 +514,37 @@
     });
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+
+    // Automatically pause Auto-Follow when user manually pans/zooms
+    function setAutoFollow(enabled) {
+      autoFollowSanta = enabled;
+      const btn = document.getElementById('btn-follow');
+      if (!btn) return;
+      if (enabled) {
+        btn.textContent = '🎯 Follow: On';
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-500/30 hover:bg-amber-500/45 text-amber-200 border border-amber-400/60 transition whitespace-nowrap';
+        if (liveSantaMarker) {
+          const pos = liveSantaMarker.getLngLat();
+          map.flyTo({ center: [pos.lng, pos.lat], zoom: Math.max(map.getZoom(), 15), duration: reduceMotion ? 0 : 800 });
+        }
+      } else {
+        btn.textContent = '🎯 Follow: Off';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-600 transition whitespace-nowrap';
+      }
+    }
+
+    function toggleAutoFollow() {
+      setAutoFollow(!autoFollowSanta);
+    }
+
+    map.on('dragstart', () => {
+      if (autoFollowSanta && liveSantaMarker) setAutoFollow(false);
+    });
+    map.on('wheel', () => {
+      if (autoFollowSanta && liveSantaMarker) setAutoFollow(false);
+    });
 
     map.on('style.load', () => {
       const style = map.getStyle();
@@ -743,13 +816,83 @@
     }
 
     // =========================================================================
-    // 7. LIVE GEOTAB GPS CONNECTION + VISITED TRAIL
+    // 7. GEOGRAPHIC HAVERSINE DISTANCE & FINALE CONFETTI BURST
+    // =========================================================================
+    function getDistanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = (deg) => deg * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const confettiCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiAnimating = false;
+    let finaleCelebrated = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function launchFinaleConfetti() {
+      if (reduceMotion) return;
+      const colors = ['#fbbf24', '#ef4444', '#10b981', '#38bdf8', '#ffffff'];
+      confettiPieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * 140,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 8,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 2.2 + Math.random() * 3.0,
+        speedX: -1.8 + Math.random() * 3.6,
+        rot: Math.random() * 360,
+        rotSpeed: -5 + Math.random() * 10
+      }));
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        renderConfetti();
+      }
+    }
+
+    function renderConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
+      confettiPieces.forEach(p => {
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+        p.y += p.speedY;
+        p.x += p.speedX;
+        p.rot += p.rotSpeed;
+      });
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(renderConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    // =========================================================================
+    // 8. LIVE GEOTAB GPS, HEADING ROTATION, AUTO-FOLLOW, FINALE & STALE FALLBACK
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
     let geotabPollTimer = null;
     let pollGeneration = 0;
     let isStaffPreviewActive = false;
+    let manualStatusOverride = null;
 
     function createSantaEscortElement() {
       const el = document.createElement('div');
@@ -764,43 +907,90 @@
               <span class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full sppd-strobe-red"></span>
               <span class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full sppd-strobe-blue"></span>
             </div>
-            <span class="text-xl sm:text-2xl">🛷</span>
-            <span class="text-base sm:text-lg -ml-1">🚓</span>
+            <div class="santa-heading-rotator flex items-center justify-center">
+              <span class="text-xl sm:text-2xl">🛷</span>
+              <span class="text-base sm:text-lg -ml-1">🚓</span>
+            </div>
           </div>
         </div>
       `;
       return el;
     }
 
-    function setLiveUIState(active) {
+    function updateSleighHeading(bearing) {
+      if (!liveSantaMarker) return;
+      const rotator = liveSantaMarker.getElement().querySelector('.santa-heading-rotator');
+      if (!rotator) return;
+      // Geotab returns -1 when bearing is unavailable/parked; keep upright unless valid 0-360
+      if (typeof bearing === 'number' && bearing >= 0 && bearing <= 360) {
+        // Sleigh/car emojis face left by default, so offset by -90 deg to align with compass bearing
+        rotator.style.transform = `rotate(${bearing - 90}deg)`;
+      } else {
+        rotator.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function setLiveUIState(mode) {
       const minimap = document.getElementById('north-pole-minimap-card');
       const dot = document.getElementById('status-dot');
       const headline = document.getElementById('status-headline');
-      if (active) {
+      const followBtn = document.getElementById('btn-follow');
+      const spottedCard = document.getElementById('santa-spotted-card');
+
+      if (mode === 'live' || mode === 'finale' || mode === 'stale') {
         minimap.classList.add('hidden');
+        followBtn.classList.remove('hidden');
+        if (!santaSpottedDismissed) {
+          spottedCard.classList.remove('hidden');
+        }
+      } else {
+        minimap.classList.remove('hidden');
+        followBtn.classList.add('hidden');
+        spottedCard.classList.add('hidden');
+      }
+
+      if (manualStatusOverride) {
+        headline.textContent = manualStatusOverride;
+        return;
+      }
+
+      if (mode === 'finale') {
+        dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-400 animate-ping shadow-[0_0_14px_#fbbf24] shrink-0';
+        headline.textContent = '🎉 Santa Has Arrived at the Activity Center (5720 Addison Rd)!';
+      } else if (mode === 'stale') {
+        dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_12px_#fbbf24] shrink-0';
+        headline.textContent = 'Status: Reconnecting to Sleigh Radar...';
+      } else if (mode === 'live') {
         dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399] shrink-0';
         headline.textContent = 'Status: Live in Seat Pleasant!';
       } else {
-        minimap.classList.remove('hidden');
         dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0';
         headline.textContent = 'Status: At North Pole';
       }
     }
 
-    function glideMarkerToLiveGPS(targetLat, targetLng, durationMs = 3800) {
+    function glideMarkerToLiveGPS(targetLat, targetLng, bearing, durationMs = 3800) {
       if (!liveSantaMarker) {
         liveSantaMarker = new maplibregl.Marker({ element: createSantaEscortElement(), anchor: 'center' })
           .setLngLat([targetLng, targetLat])
           .addTo(map);
-        map.flyTo({ center: [targetLng, targetLat], zoom: 15, duration: reduceMotion ? 0 : 1200 });
+        updateSleighHeading(bearing);
+        if (autoFollowSanta) {
+          map.flyTo({ center: [targetLng, targetLat], zoom: 15.2, duration: reduceMotion ? 0 : 1200 });
+        }
         return;
       }
+
+      updateSleighHeading(bearing);
 
       if (liveGlideFrame) cancelAnimationFrame(liveGlideFrame);
       const startLngLat = liveSantaMarker.getLngLat();
 
       if (reduceMotion) {
         liveSantaMarker.setLngLat([targetLng, targetLat]);
+        if (autoFollowSanta) {
+          map.jumpTo({ center: [targetLng, targetLat] });
+        }
         return;
       }
 
@@ -810,6 +1000,9 @@
         const lat = startLngLat.lat + (targetLat - startLngLat.lat) * progress;
         const lng = startLngLat.lng + (targetLng - startLngLat.lng) * progress;
         liveSantaMarker.setLngLat([lng, lat]);
+        if (autoFollowSanta) {
+          map.jumpTo({ center: [lng, lat] });
+        }
         if (progress < 1) {
           liveGlideFrame = requestAnimationFrame(animateGlide);
         }
@@ -837,8 +1030,28 @@
           const shouldBeLive = hasCoords && (data.active === true || isStaffPreviewActive);
 
           if (shouldBeLive) {
-            setLiveUIState(true);
-            glideMarkerToLiveGPS(data.latitude, data.longitude, 3800);
+            // Check if GPS timestamp is stale (> 45 seconds old)
+            const updatedMs = data.updatedAt ? new Date(data.updatedAt).getTime() : Date.now();
+            const isStale = !Number.isNaN(updatedMs) && (Date.now() - updatedMs > STALE_GPS_THRESHOLD_MS);
+
+            // Check tight Finale proximity (within 45m of 5720 Addison Rd AND parked/stopped)
+            const distToFinish = getDistanceMeters(data.latitude, data.longitude, END_LOCATION.lat, END_LOCATION.lng);
+            const isStopped = data.isDriving === false || (typeof data.speed === 'number' && data.speed <= 2);
+            const isAtFinale = distToFinish <= FINALE_RADIUS_METERS && isStopped;
+
+            if (isAtFinale) {
+              setLiveUIState('finale');
+              if (!finaleCelebrated) {
+                finaleCelebrated = true;
+                launchFinaleConfetti();
+              }
+            } else if (isStale) {
+              setLiveUIState('stale');
+            } else {
+              setLiveUIState('live');
+            }
+
+            glideMarkerToLiveGPS(data.latitude, data.longitude, data.bearing, 3800);
             if (Array.isArray(data.trail)) {
               updateSantaTrail(data.trail);
             }
@@ -847,11 +1060,15 @@
               liveSantaMarker.remove();
               liveSantaMarker = null;
             }
+            finaleCelebrated = false;
             updateSantaTrail([]);
-            setLiveUIState(false);
+            setLiveUIState('northpole');
           }
         } catch (err) {
-          console.warn('Waiting for Geotab proxy response:', err);
+          console.warn('Geotab proxy fetch interrupted:', err);
+          if (liveSantaMarker) {
+            setLiveUIState('stale');
+          }
         }
       };
 
@@ -863,12 +1080,16 @@
       const proxyUrl = document.getElementById('input-geotab-url').value.trim() || PROXY_WORKER_URL;
       const deviceId = document.getElementById('input-geotab-device').value.trim() || DEFAULT_DEVICE_ID;
       isStaffPreviewActive = true;
+      autoFollowSanta = true;
+      setAutoFollow(true);
       startGeotabPolling(proxyUrl, deviceId);
       toggleSetupModal();
     }
 
     function stopGeotabPolling() {
       isStaffPreviewActive = false;
+      manualStatusOverride = null;
+      finaleCelebrated = false;
       pollGeneration++;
       if (geotabPollTimer) {
         clearInterval(geotabPollTimer);
@@ -880,13 +1101,14 @@
         liveSantaMarker = null;
       }
       updateSantaTrail([]);
-      setLiveUIState(false);
+      setLiveUIState('northpole');
       toggleSetupModal();
     }
 
     function applyCustomStatus() {
       const text = document.getElementById('input-custom-status').value.trim();
       if (text) {
+        manualStatusOverride = text;
         document.getElementById('status-headline').textContent = text;
         toggleSetupModal();
       }
@@ -900,7 +1122,7 @@
     startGeotabPolling(PROXY_WORKER_URL, DEFAULT_DEVICE_ID);
 
     // =========================================================================
-    // 8. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
+    // 9. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
     // =========================================================================
     const EVENT_TARGET = new Date('2026-12-23T18:00:00-05:00').getTime();
 
@@ -921,7 +1143,7 @@
     setInterval(updateCountdown, 1000);
 
     // =========================================================================
-    // 9. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
+    // 10. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
     // =========================================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
