@@ -673,11 +673,13 @@
     }
 
     // =========================================================================
-    // 7. LIVE GEOTAB GPS CONNECTION
+    // 7. LIVE GEOTAB GPS CONNECTION (SINGLE NON-CONFLICTING POLLER)
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
     let geotabPollTimer = null;
+    let pollGeneration = 0;
+    let isStaffPreviewActive = false;
 
     function createSantaEscortElement() {
       const el = document.createElement('div');
@@ -745,21 +747,29 @@
       liveGlideFrame = requestAnimationFrame(animateGlide);
     }
 
-    function startGeotabPolling(proxyUrl, deviceId, forcePreview = false) {
-      if (geotabPollTimer) clearInterval(geotabPollTimer);
+    function startGeotabPolling(proxyUrl, deviceId) {
+      if (geotabPollTimer) {
+        clearInterval(geotabPollTimer);
+        geotabPollTimer = null;
+      }
+      const currentGen = ++pollGeneration;
 
       const fetchGeotabLocation = async () => {
+        if (currentGen !== pollGeneration) return;
         try {
           const cleanBase = proxyUrl.replace(/\/+$/, '');
           const url = deviceId ? `${cleanBase}?deviceId=${encodeURIComponent(deviceId)}` : cleanBase;
-          const res = await fetch(url);
+          const res = await fetch(url, { cache: 'no-store' });
           const data = await res.json();
-          const hasCoords = data && typeof data.latitude === 'number' && typeof data.longitude === 'number';
+          if (currentGen !== pollGeneration) return;
 
-          if (hasCoords && (data.active === true || forcePreview)) {
+          const hasCoords = data && typeof data.latitude === 'number' && typeof data.longitude === 'number';
+          const shouldBeLive = hasCoords && (data.active === true || isStaffPreviewActive);
+
+          if (shouldBeLive) {
             setLiveUIState(true);
             glideMarkerToLiveGPS(data.latitude, data.longitude, 3800);
-          } else if (!forcePreview) {
+          } else {
             if (liveSantaMarker) {
               liveSantaMarker.remove();
               liveSantaMarker = null;
@@ -778,11 +788,14 @@
     function saveGeotabSettings() {
       const proxyUrl = document.getElementById('input-geotab-url').value.trim() || PROXY_WORKER_URL;
       const deviceId = document.getElementById('input-geotab-device').value.trim() || DEFAULT_DEVICE_ID;
-      startGeotabPolling(proxyUrl, deviceId, true);
+      isStaffPreviewActive = true;
+      startGeotabPolling(proxyUrl, deviceId);
       toggleSetupModal();
     }
 
     function stopGeotabPolling() {
+      isStaffPreviewActive = false;
+      pollGeneration++;
       if (geotabPollTimer) {
         clearInterval(geotabPollTimer);
         geotabPollTimer = null;
@@ -793,6 +806,7 @@
         liveSantaMarker = null;
       }
       setLiveUIState(false);
+      toggleSetupModal();
     }
 
     function applyCustomStatus() {
@@ -808,8 +822,8 @@
       document.getElementById('setup-modal').classList.toggle('hidden');
     }
 
-    // Automatically monitor the Cloudflare Worker proxy on page load
-    startGeotabPolling(PROXY_WORKER_URL, DEFAULT_DEVICE_ID, false);
+    // Start single Geotab monitor on page load
+    startGeotabPolling(PROXY_WORKER_URL, DEFAULT_DEVICE_ID);
 
     // =========================================================================
     // 8. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
