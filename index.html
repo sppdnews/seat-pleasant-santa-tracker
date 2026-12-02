@@ -501,6 +501,7 @@
     let is3DTilted = !reduceMotion;
     let isMapStyleReady = false;
     let pendingTrailCoords = [];
+    let liveBreadcrumbHistory = [];
     let autoFollowSanta = true;
 
     const map = new maplibregl.Map({
@@ -545,6 +546,94 @@
     map.on('wheel', () => {
       if (autoFollowSanta && liveSantaMarker) setAutoFollow(false);
     });
+
+    function ensureSantaTrailLayers() {
+      if (!map.getSource('santa-trail')) {
+        map.addSource('santa-trail', {
+          type: 'geojson',
+          data: {
+            type: 'FeatureCollection',
+            features: buildTrailFeatures(pendingTrailCoords)
+          }
+        });
+      }
+
+      if (!map.getLayer('santa-trail-glow')) {
+        map.addLayer({
+          id: 'santa-trail-glow',
+          type: 'line',
+          source: 'santa-trail',
+          filter: ['==', ['geometry-type'], 'LineString'],
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': '#f59e0b',
+            'line-width': 14,
+            'line-opacity': 0.45,
+            'line-blur': 4
+          }
+        });
+      }
+
+      if (!map.getLayer('santa-trail-line')) {
+        map.addLayer({
+          id: 'santa-trail-line',
+          type: 'line',
+          source: 'santa-trail',
+          filter: ['==', ['geometry-type'], 'LineString'],
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': '#fde047',
+            'line-width': 5,
+            'line-opacity': 1
+          }
+        });
+      }
+
+      if (!map.getLayer('santa-trail-origin-dot')) {
+        map.addLayer({
+          id: 'santa-trail-origin-dot',
+          type: 'circle',
+          source: 'santa-trail',
+          filter: ['==', ['geometry-type'], 'Point'],
+          paint: {
+            'circle-radius': 8,
+            'circle-color': '#fde047',
+            'circle-stroke-width': 3,
+            'circle-stroke-color': '#f59e0b',
+            'circle-opacity': 0.9
+          }
+        });
+      }
+    }
+
+    function buildTrailFeatures(coords) {
+      if (!Array.isArray(coords) || coords.length === 0) return [];
+      const features = [
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Point',
+            coordinates: coords[0]
+          }
+        }
+      ];
+      if (coords.length >= 2) {
+        features.push({
+          type: 'Feature',
+          geometry: {
+            type: 'LineString',
+            coordinates: coords
+          }
+        });
+      }
+      return features;
+    }
 
     map.on('style.load', () => {
       const style = map.getStyle();
@@ -591,7 +680,7 @@
         const buildingLayer = style.layers.find(l => l['source-layer'] === 'building');
         const labelLayerId = style.layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field'])?.id;
 
-        if (buildingLayer && buildingLayer.source) {
+        if (buildingLayer && buildingLayer.source && !map.getLayer('winter-3d-buildings')) {
           map.addLayer(
             {
               id: 'winter-3d-buildings',
@@ -610,71 +699,60 @@
           );
         }
 
-        // Add Glowing Santa Visited Route Trail Source & Layers
-        map.addSource('santa-trail', {
-          type: 'geojson',
-          data: {
-            type: 'Feature',
-            geometry: {
-              type: 'LineString',
-              coordinates: pendingTrailCoords
-            }
-          }
-        });
-
-        map.addLayer(
-          {
-            id: 'santa-trail-glow',
-            type: 'line',
-            source: 'santa-trail',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round'
-            },
-            paint: {
-              'line-color': '#f59e0b',
-              'line-width': 11,
-              'line-opacity': 0.35,
-              'line-blur': 4
-            }
-          },
-          labelLayerId
-        );
-
-        map.addLayer(
-          {
-            id: 'santa-trail-line',
-            type: 'line',
-            source: 'santa-trail',
-            layout: {
-              'line-join': 'round',
-              'line-cap': 'round'
-            },
-            paint: {
-              'line-color': '#fde047',
-              'line-width': 4.5,
-              'line-opacity': 0.95
-            }
-          },
-          labelLayerId
-        );
-
+        // Render the glowing trail on TOP of roads and 3D buildings so it is never buried
+        ensureSantaTrailLayers();
         isMapStyleReady = true;
       }
     });
 
-    function updateSantaTrail(coords) {
-      const safeCoords = Array.isArray(coords) && coords.length >= 2 ? coords : [];
-      pendingTrailCoords = safeCoords;
+    function mergeAndRenderTrail(serverTrail, currentLng, currentLat) {
+      const merged = [];
+      const pushUniquePoint = (pt) => {
+        if (!Array.isArray(pt) || pt.length < 2) return;
+        const lng = Number(pt[0]);
+        const lat = Number(pt[1]);
+        if (Number.isNaN(lng) || Number.isNaN(lat)) return;
+        const last = merged[merged.length - 1];
+        if (!last || Math.abs(last[0] - lng) > 0.00001 || Math.abs(last[1] - lat) > 0.00001) {
+          merged.push([lng, lat]);
+        }
+      };
+
+      if (Array.isArray(serverTrail)) {
+        serverTrail.forEach(pushUniquePoint);
+      }
+
+      // Append live session points so movement draws immediately even before LogRecord syncs
+      if (typeof currentLng === 'number' && typeof currentLat === 'number') {
+        const lastLive = liveBreadcrumbHistory[liveBreadcrumbHistory.length - 1];
+        if (!lastLive || Math.abs(lastLive[0] - currentLng) > 0.00001 || Math.abs(lastLive[1] - currentLat) > 0.00001) {
+          liveBreadcrumbHistory.push([currentLng, currentLat]);
+        }
+      }
+      liveBreadcrumbHistory.forEach(pushUniquePoint);
+
+      pendingTrailCoords = merged;
+      if (!isMapStyleReady) return;
+
+      ensureSantaTrailLayers();
+      const src = map.getSource('santa-trail');
+      if (src) {
+        src.setData({
+          type: 'FeatureCollection',
+          features: buildTrailFeatures(merged)
+        });
+      }
+    }
+
+    function clearSantaTrail() {
+      liveBreadcrumbHistory = [];
+      pendingTrailCoords = [];
       if (!isMapStyleReady) return;
       const src = map.getSource('santa-trail');
       if (src) {
         src.setData({
-          type: 'Feature',
-          geometry: {
-            type: 'LineString',
-            coordinates: safeCoords
-          }
+          type: 'FeatureCollection',
+          features: []
         });
       }
     }
@@ -921,7 +999,6 @@
       if (!liveSantaMarker) return;
       const rotator = liveSantaMarker.getElement().querySelector('.santa-heading-rotator');
       if (!rotator) return;
-      // Geotab returns -1 when bearing is unavailable/parked; keep upright unless valid 0-360
       if (typeof bearing === 'number' && bearing >= 0 && bearing <= 360) {
         rotator.style.transform = `rotate(${bearing - 90}deg)`;
       } else {
@@ -1029,14 +1106,12 @@
           const shouldBeLive = hasCoords && (data.active === true || isStaffPreviewActive);
 
           if (shouldBeLive) {
-            // Only flag stale if the proxy response itself is old (> 45s) OR vehicle is driving with frozen GPS (> 45s)
             const fetchedMs = data.fetchedAt ? new Date(data.fetchedAt).getTime() : Date.now();
             const gpsMs = data.updatedAt ? new Date(data.updatedAt).getTime() : fetchedMs;
             const isProxyStale = !Number.isNaN(fetchedMs) && (Date.now() - fetchedMs > STALE_GPS_THRESHOLD_MS);
             const isMovingGpsFrozen = data.isDriving === true && !Number.isNaN(gpsMs) && (Date.now() - gpsMs > STALE_GPS_THRESHOLD_MS);
             const isStale = isProxyStale || isMovingGpsFrozen;
 
-            // Check tight Finale proximity (within 45m of 5720 Addison Rd AND parked/stopped)
             const distToFinish = getDistanceMeters(data.latitude, data.longitude, END_LOCATION.lat, END_LOCATION.lng);
             const isStopped = data.isDriving === false || (typeof data.speed === 'number' && data.speed <= 2);
             const isAtFinale = distToFinish <= FINALE_RADIUS_METERS && isStopped;
@@ -1054,16 +1129,14 @@
             }
 
             glideMarkerToLiveGPS(data.latitude, data.longitude, data.bearing, 3800);
-            if (Array.isArray(data.trail)) {
-              updateSantaTrail(data.trail);
-            }
+            mergeAndRenderTrail(data.trail, data.longitude, data.latitude);
           } else {
             if (liveSantaMarker) {
               liveSantaMarker.remove();
               liveSantaMarker = null;
             }
             finaleCelebrated = false;
-            updateSantaTrail([]);
+            clearSantaTrail();
             setLiveUIState('northpole');
           }
         } catch (err) {
@@ -1102,7 +1175,7 @@
         liveSantaMarker.remove();
         liveSantaMarker = null;
       }
-      updateSantaTrail([]);
+      clearSantaTrail();
       setLiveUIState('northpole');
       toggleSetupModal();
     }
