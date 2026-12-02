@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>SPPD Santa Run Tracker — City of Seat Pleasant</title>
 
@@ -31,7 +31,7 @@
     }
 
     #map {
-      position: absolute;
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
@@ -39,7 +39,6 @@
       background: #061326;
     }
 
-    /* Position MapLibre navigation controls cleanly below the header & countdown cards */
     .maplibregl-ctrl-top-right {
       top: 138px !important;
       right: 8px !important;
@@ -60,9 +59,8 @@
       filter: invert(1);
     }
 
-    /* Icy Frosted Border Vignette */
     #frost-vignette {
-      position: absolute;
+      position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 390;
@@ -72,9 +70,8 @@
       border: 2px solid rgba(224, 242, 254, 0.35);
     }
 
-    /* Snowfall Canvas Overlay */
     #snow-canvas {
-      position: absolute;
+      position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
@@ -82,13 +79,11 @@
       z-index: 400;
     }
 
-    /* Extra-Christmasy Display Typography */
     .font-christmas {
       font-family: 'Berkshire Swash', 'Mountains of Christmas', cursive;
       text-shadow: 0 2px 14px rgba(220, 38, 38, 0.55), 0 0 24px rgba(251, 191, 36, 0.35);
     }
 
-    /* Floating Winter Village Props */
     @keyframes propSway {
       0%, 100% { transform: translateY(0px) rotate(-2deg); }
       50% { transform: translateY(-3px) rotate(2deg); }
@@ -98,7 +93,6 @@
       filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
     }
 
-    /* SPPD Emergency Lightbar & Sleigh Animation */
     @keyframes strobeRed {
       0%, 49% { background: #ef4444; box-shadow: 0 0 14px 4px rgba(239, 68, 68, 0.95); }
       50%, 100% { background: #450a0a; box-shadow: none; }
@@ -120,7 +114,6 @@
     .sleigh-float { animation: sleighFloat 2.2s ease-in-out infinite; }
     .north-pole-radar { animation: radarSweep 6s linear infinite; }
 
-    /* Accessibility: Pause decorative animations when Reduced Motion is active */
     body.reduce-motion .winter-prop,
     body.reduce-motion .sppd-strobe-red,
     body.reduce-motion .sppd-strobe-blue,
@@ -145,7 +138,6 @@
       }
     }
 
-    /* Custom MapLibre Dark Frost Popups */
     .maplibregl-popup-content {
       background: rgba(10, 25, 47, 0.95) !important;
       color: #f8fafc !important;
@@ -176,10 +168,10 @@
   <!-- Falling Snow Canvas -->
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-  <!-- TOP OVERLAY: Separate Header Card & Countdown Bar (Zero Overlap) -->
-  <div class="absolute top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
+  <!-- TOP OVERLAY: Separate Header Card & Countdown Bar -->
+  <div class="fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
     
-    <!-- CARD 1: Header Bar (SPPD Logo + Title + Compact Toggle Buttons) -->
+    <!-- CARD 1: Header Bar -->
     <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <img
@@ -192,7 +184,7 @@
         </h1>
       </div>
 
-      <!-- Action Toggles -->
+      <!-- Action Toggles + Staff Button -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="btn-3d" onclick="toggle3DTilt()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/30 transition whitespace-nowrap">
           🏙️ 3D: On
@@ -203,10 +195,13 @@
         <button id="btn-decor" onclick="toggleFestiveDecor()" aria-pressed="true" class="px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/40 transition whitespace-nowrap">
           🎄 Decor: On
         </button>
+        <button id="btn-staff-top" onclick="toggleSetupModal()" class="hidden px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-red-600/80 hover:bg-red-500 text-white border border-amber-300/60 transition whitespace-nowrap">
+          ⚙️ Staff
+        </button>
       </div>
     </div>
 
-    <!-- CARD 2: Standalone Event Countdown Bar (Separated Below Header) -->
+    <!-- CARD 2: Standalone Event Countdown Bar -->
     <div class="pointer-events-auto self-stretch sm:self-end bg-slate-950/90 backdrop-blur-md border border-sky-300/35 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center justify-between sm:justify-end gap-3" aria-label="Event Countdown">
       <div class="flex items-center gap-1.5 sm:gap-2">
         <span class="text-[10px] sm:text-xs uppercase tracking-wider text-sky-300 font-extrabold">Launch</span>
@@ -235,11 +230,11 @@
 
   </div>
 
-  <!-- BOTTOM AREA: Collapsible North Pole Minimap + Status & SPPD Links Bar -->
-  <div class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 z-[500] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
+  <!-- BOTTOM AREA: Pinned Safely Inside Viewport with Safe-Area Padding -->
+  <div style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));" class="fixed bottom-0 left-2 right-2 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
     
     <!-- NORTH POLE INSET MINIMAP -->
-    <div id="north-pole-minimap-card" class="pointer-events-auto self-start w-48 sm:w-72 bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
+    <div id="north-pole-minimap-card" class="pointer-events-auto self-start w-44 sm:w-64 bg-slate-950/92 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.75)] overflow-hidden transition-all">
       <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-gradient-to-r from-red-950 via-slate-900 to-blue-950 border-b border-amber-400/30 flex items-center justify-between gap-1">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0"></span>
@@ -259,58 +254,49 @@
       </div>
 
       <div id="north-pole-minimap-body">
-        <div class="relative h-24 sm:h-36 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
-          <div class="absolute w-36 h-36 sm:w-52 sm:h-52 rounded-full border border-sky-400/20"></div>
-          <div class="absolute w-24 h-24 sm:w-36 sm:h-36 rounded-full border border-dashed border-sky-300/30"></div>
-          <div class="absolute w-14 h-14 sm:w-20 sm:h-20 rounded-full border border-amber-300/30"></div>
+        <div class="relative h-20 sm:h-28 w-full bg-[#061830] overflow-hidden flex items-center justify-center">
+          <div class="absolute w-32 h-32 sm:w-44 sm:h-44 rounded-full border border-sky-400/20"></div>
+          <div class="absolute w-20 h-20 sm:w-32 sm:h-32 rounded-full border border-dashed border-sky-300/30"></div>
+          <div class="absolute w-12 h-12 sm:w-16 sm:h-16 rounded-full border border-amber-300/30"></div>
           <div class="absolute inset-x-0 h-px bg-sky-400/15"></div>
           <div class="absolute inset-y-0 w-px bg-sky-400/15"></div>
 
-          <div class="north-pole-radar absolute w-36 h-36 sm:w-48 sm:h-48 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
-
-          <div class="hidden sm:block absolute top-2.5 left-3 text-[10px] font-bold text-sky-200/80 bg-slate-950/70 px-1.5 py-0.5 rounded border border-sky-400/20">
-            ❄️ Arctic Ice Shelf
-          </div>
-          <div class="hidden sm:block absolute bottom-2 right-2.5 text-[10px] font-bold text-emerald-300/90 bg-slate-950/70 px-1.5 py-0.5 rounded border border-emerald-400/20">
-            🎄 Toy Workshop
-          </div>
-          <span class="absolute top-3 right-4 sm:top-6 sm:right-7 text-xs sm:text-sm opacity-85" aria-hidden="true">🎄</span>
-          <span class="absolute bottom-3 left-4 sm:bottom-6 sm:left-6 text-xs sm:text-sm opacity-85" aria-hidden="true">⛄</span>
+          <div class="north-pole-radar absolute w-32 h-32 sm:w-40 sm:h-40 rounded-full pointer-events-none" style="background: conic-gradient(from 0deg, rgba(56, 189, 248, 0.28), transparent 65deg);"></div>
 
           <div class="sleigh-float relative z-10 flex flex-col items-center">
             <div class="px-1.5 py-0.5 sm:px-2 rounded-full bg-slate-950/95 border border-amber-400 text-[8px] sm:text-[9px] font-extrabold text-amber-300 shadow mb-0.5 sm:mb-1">
               🎅 SANTA IS HERE
             </div>
-            <div class="relative w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-900 border-2 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.85)] flex items-center justify-center">
+            <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-900 border-2 border-amber-400 shadow-[0_0_18px_rgba(251,191,36,0.85)] flex items-center justify-center">
               <div class="absolute -top-1 flex gap-1">
-                <span class="w-2 h-1 sm:w-2.5 sm:h-1.5 rounded-full sppd-strobe-red"></span>
-                <span class="w-2 h-1 sm:w-2.5 sm:h-1.5 rounded-full sppd-strobe-blue"></span>
+                <span class="w-2 h-1 rounded-full sppd-strobe-red"></span>
+                <span class="w-2 h-1 rounded-full sppd-strobe-blue"></span>
               </div>
-              <span class="text-base sm:text-lg">🛷</span>
-              <span class="text-xs sm:text-sm -ml-0.5">🚓</span>
+              <span class="text-sm sm:text-base">🛷</span>
+              <span class="text-xs -ml-0.5">🚓</span>
             </div>
           </div>
         </div>
 
-        <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 bg-slate-950/95 border-t border-slate-800 text-[10px] sm:text-[11px] text-slate-300 flex items-center justify-between">
+        <div class="px-2.5 py-1 sm:px-3 sm:py-1 bg-slate-950/95 border-t border-slate-800 text-[10px] text-slate-300 flex items-center justify-between">
           <span class="truncate">Sleigh Prep</span>
           <span class="text-amber-300 font-bold shrink-0">Departs Dec 23</span>
         </div>
       </div>
     </div>
 
-    <!-- CLEAN BOTTOM STATUS BAR + SPPD RECRUITMENT & SOCIAL LINKS -->
-    <div class="pointer-events-auto bg-slate-950/92 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-5 sm:py-3 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2.5">
+    <!-- CLEAN BOTTOM STATUS BAR + SPPD RECRUITMENT & INSTAGRAM LINKS -->
+    <div id="bottom-status-bar" class="pointer-events-auto bg-slate-950/95 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2.5">
       
       <!-- Live Status Readout -->
       <div class="flex items-center gap-2.5 sm:gap-3">
         <div id="status-dot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0"></div>
-        <div id="status-headline" aria-live="polite" class="text-sm sm:text-lg font-extrabold text-white tracking-wide">
+        <div id="status-headline" aria-live="polite" class="text-sm sm:text-base font-extrabold text-white tracking-wide">
           Status: At North Pole
         </div>
       </div>
 
-      <!-- SPPD Recruitment Link, Social Handle & Staff Button -->
+      <!-- SPPD Recruitment Link, Clickable Instagram Link & Staff Button -->
       <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
         <a
           href="https://www.seatpleasantmd.gov/joinsppd"
@@ -320,22 +306,27 @@
         >
           www.seatpleasantmd.gov/joinsppd
         </a>
-        <span class="text-[11px] sm:text-sm font-bold text-sky-200 tracking-wide">
-          Follow us <span class="text-white font-extrabold">@SPPDNews</span>
+        <span class="text-[11px] sm:text-xs font-bold text-sky-200 tracking-wide">
+          Follow us <a
+            href="https://www.instagram.com/sppdnews/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-white font-extrabold underline decoration-sky-400/60 underline-offset-2 hover:text-amber-300 hover:decoration-amber-400 transition"
+          >@SPPDNews</a>
         </span>
 
-        <!-- STAFF-ONLY BUTTON (Hidden from public unless ?staff=1 is in the URL) -->
+        <!-- STAFF-ONLY BUTTON -->
         <div id="staff-controls-bar" class="hidden flex items-center gap-2">
-          <button onclick="toggleSetupModal()" class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 transition">
-            ⚙️ Staff
+          <button onclick="toggleSetupModal()" class="px-2.5 py-1 rounded-xl text-[11px] sm:text-xs font-extrabold bg-red-600/80 hover:bg-red-500 text-white border border-amber-300/60 transition">
+            ⚙️ Staff Setup
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- STAFF & SETUP CONTROL DRAWER (Only accessible when ?staff=1 is active) -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-[600] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <!-- STAFF & SETUP CONTROL DRAWER -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-[1000] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="bg-slate-900 border border-sky-400/40 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
         <div>
@@ -348,17 +339,17 @@
       <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
         <!-- Geotab Live Feed Section -->
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
-          <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. MyGeotab Live Cruiser GPS Connection (Event Day)</h3>
+          <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. Local Preview Override (Unit 2505 — b5C1)</h3>
           <p class="text-xs text-slate-300">
-            When Geotab goes live on December 23, Santa's sleigh marker will automatically appear in Seat Pleasant and hide the North Pole minimap.
+            Test Unit 2505's live Geotab marker in your browser right now, or flip <code class="text-amber-300">EVENT_LIVE = true</code> in Cloudflare to go live for all public visitors.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="input-geotab-url" type="text" placeholder="https://sppd-santa.your-domain.workers.dev" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-            <input id="input-geotab-device" type="text" placeholder="Cruiser Device ID (e.g. b12)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+            <input id="input-geotab-url" type="text" value="https://sppd-santa-proxy.sppdnews.workers.dev" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+            <input id="input-geotab-device" type="text" value="b5C1" placeholder="Device ID (b5C1)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="saveGeotabSettings()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
-              🟢 Connect Live Geotab GPS
+              🟢 Test Live Geotab GPS Now
             </button>
             <button onclick="stopGeotabPolling()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">
               Return Santa to North Pole
@@ -390,6 +381,12 @@
 
   <script>
     // =========================================================================
+    // CONNECTED CLOUDFLARE WORKER PROXY FOR UNIT 2505 (DeviceId: b5C1)
+    // =========================================================================
+    const PROXY_WORKER_URL = "https://sppd-santa-proxy.sppdnews.workers.dev";
+    const DEFAULT_DEVICE_ID = "b5C1";
+
+    // =========================================================================
     // 1. SEPARATE PUBLIC VIEW FROM STAFF CONTROLS (?staff=1)
     // =========================================================================
     const urlParams = new URLSearchParams(window.location.search);
@@ -397,7 +394,9 @@
 
     if (isStaffMode) {
       document.getElementById('staff-controls-bar').classList.remove('hidden');
+      document.getElementById('btn-staff-top').classList.remove('hidden');
     }
+    document.getElementById('input-geotab-url').value = PROXY_WORKER_URL;
 
     // =========================================================================
     // 2. NORTH POLE MINIMAP COLLAPSE / EXPAND TOGGLE
@@ -472,7 +471,6 @@
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
-    // Enhance OpenFreeMap Dark Style with High-Contrast White Street Labels & 3D Buildings
     map.on('style.load', () => {
       const style = map.getStyle();
       if (style && style.layers) {
@@ -553,7 +551,7 @@
     }
 
     // =========================================================================
-    // 5. STARTING LOCATION (6011 ADDISON RD — SPPD HQ) & ENDING LOCATION (5720 ADDISON RD)
+    // 5. STARTING LOCATION (6011 ADDISON RD) & ENDING LOCATION (5720 ADDISON RD)
     // =========================================================================
     const startEl = document.createElement('div');
     startEl.innerHTML = `
@@ -616,7 +614,9 @@
           const loc = startData.candidates[0].location;
           START_LOCATION = { lat: loc.y, lng: loc.x };
           startMarker.setLngLat([loc.x, loc.y]);
-          map.jumpTo({ center: [loc.x, loc.y] });
+          if (!liveSantaMarker) {
+            map.jumpTo({ center: [loc.x, loc.y] });
+          }
         }
         if (endData?.candidates?.length > 0) {
           const loc = endData.candidates[0].location;
@@ -673,7 +673,7 @@
     }
 
     // =========================================================================
-    // 7. LIVE GEOTAB GPS CONNECTION (ACTIVATES SANTA ON MAIN MAP WHEN LIVE)
+    // 7. LIVE GEOTAB GPS CONNECTION
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
@@ -681,12 +681,13 @@
 
     function createSantaEscortElement() {
       const el = document.createElement('div');
+      el.style.zIndex = "50";
       el.innerHTML = `
         <div class="sleigh-float relative flex flex-col items-center">
-          <div class="px-2 py-0.5 sm:px-2.5 rounded-full bg-slate-950/95 border-2 border-amber-400 text-[9px] sm:text-[10px] font-extrabold text-amber-300 whitespace-nowrap shadow-md mb-1">
+          <div class="px-2.5 py-0.5 rounded-full bg-slate-950/95 border-2 border-amber-400 text-[10px] font-extrabold text-amber-300 whitespace-nowrap shadow-lg mb-1">
             🎅 SANTA &amp; SPPD ESCORT
           </div>
-          <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.85)] flex items-center justify-center">
+          <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-amber-400 shadow-[0_0_25px_rgba(251,191,36,0.95)] flex items-center justify-center">
             <div class="absolute -top-1.5 flex gap-1.5">
               <span class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full sppd-strobe-red"></span>
               <span class="w-3 h-1.5 sm:w-3.5 sm:h-2 rounded-full sppd-strobe-blue"></span>
@@ -699,11 +700,27 @@
       return el;
     }
 
+    function setLiveUIState(active) {
+      const minimap = document.getElementById('north-pole-minimap-card');
+      const dot = document.getElementById('status-dot');
+      const headline = document.getElementById('status-headline');
+      if (active) {
+        minimap.classList.add('hidden');
+        dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399] shrink-0';
+        headline.textContent = 'Status: Live in Seat Pleasant!';
+      } else {
+        minimap.classList.remove('hidden');
+        dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0';
+        headline.textContent = 'Status: At North Pole';
+      }
+    }
+
     function glideMarkerToLiveGPS(targetLat, targetLng, durationMs = 3800) {
       if (!liveSantaMarker) {
         liveSantaMarker = new maplibregl.Marker({ element: createSantaEscortElement(), anchor: 'center' })
           .setLngLat([targetLng, targetLat])
           .addTo(map);
+        map.flyTo({ center: [targetLng, targetLat], zoom: 15, duration: reduceMotion ? 0 : 1200 });
         return;
       }
 
@@ -728,29 +745,26 @@
       liveGlideFrame = requestAnimationFrame(animateGlide);
     }
 
-    function saveGeotabSettings() {
-      const proxyUrl = document.getElementById('input-geotab-url').value.trim();
-      const deviceId = document.getElementById('input-geotab-device').value.trim();
-      if (!proxyUrl) {
-        alert('Please enter your Geotab Cloudflare Worker / Proxy URL first.');
-        return;
-      }
+    function startGeotabPolling(proxyUrl, deviceId, forcePreview = false) {
       if (geotabPollTimer) clearInterval(geotabPollTimer);
-
-      document.getElementById('north-pole-minimap-card').classList.add('hidden');
-      document.getElementById('status-dot').className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399] shrink-0';
-      document.getElementById('status-headline').textContent = 'Status: Live in Seat Pleasant!';
 
       const fetchGeotabLocation = async () => {
         try {
-          const url = deviceId ? `${proxyUrl}?deviceId=${encodeURIComponent(deviceId)}` : proxyUrl;
+          const cleanBase = proxyUrl.replace(/\/+$/, '');
+          const url = deviceId ? `${cleanBase}?deviceId=${encodeURIComponent(deviceId)}` : cleanBase;
           const res = await fetch(url);
           const data = await res.json();
-          if (data && typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+          const hasCoords = data && typeof data.latitude === 'number' && typeof data.longitude === 'number';
+
+          if (hasCoords && (data.active === true || forcePreview)) {
+            setLiveUIState(true);
             glideMarkerToLiveGPS(data.latitude, data.longitude, 3800);
-            if (data.statusText) {
-              document.getElementById('status-headline').textContent = data.statusText;
+          } else if (!forcePreview) {
+            if (liveSantaMarker) {
+              liveSantaMarker.remove();
+              liveSantaMarker = null;
             }
+            setLiveUIState(false);
           }
         } catch (err) {
           console.warn('Waiting for Geotab proxy response:', err);
@@ -759,6 +773,12 @@
 
       fetchGeotabLocation();
       geotabPollTimer = setInterval(fetchGeotabLocation, 4000);
+    }
+
+    function saveGeotabSettings() {
+      const proxyUrl = document.getElementById('input-geotab-url').value.trim() || PROXY_WORKER_URL;
+      const deviceId = document.getElementById('input-geotab-device').value.trim() || DEFAULT_DEVICE_ID;
+      startGeotabPolling(proxyUrl, deviceId, true);
       toggleSetupModal();
     }
 
@@ -772,9 +792,7 @@
         liveSantaMarker.remove();
         liveSantaMarker = null;
       }
-      document.getElementById('north-pole-minimap-card').classList.remove('hidden');
-      document.getElementById('status-dot').className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0';
-      document.getElementById('status-headline').textContent = 'Status: At North Pole';
+      setLiveUIState(false);
     }
 
     function applyCustomStatus() {
@@ -789,6 +807,9 @@
       if (!isStaffMode) return;
       document.getElementById('setup-modal').classList.toggle('hidden');
     }
+
+    // Automatically monitor the Cloudflare Worker proxy on page load
+    startGeotabPolling(PROXY_WORKER_URL, DEFAULT_DEVICE_ID, false);
 
     // =========================================================================
     // 8. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
