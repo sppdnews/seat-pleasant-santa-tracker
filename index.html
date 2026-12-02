@@ -923,7 +923,6 @@
       if (!rotator) return;
       // Geotab returns -1 when bearing is unavailable/parked; keep upright unless valid 0-360
       if (typeof bearing === 'number' && bearing >= 0 && bearing <= 360) {
-        // Sleigh/car emojis face left by default, so offset by -90 deg to align with compass bearing
         rotator.style.transform = `rotate(${bearing - 90}deg)`;
       } else {
         rotator.style.transform = 'rotate(0deg)';
@@ -1030,9 +1029,12 @@
           const shouldBeLive = hasCoords && (data.active === true || isStaffPreviewActive);
 
           if (shouldBeLive) {
-            // Check if GPS timestamp is stale (> 45 seconds old)
-            const updatedMs = data.updatedAt ? new Date(data.updatedAt).getTime() : Date.now();
-            const isStale = !Number.isNaN(updatedMs) && (Date.now() - updatedMs > STALE_GPS_THRESHOLD_MS);
+            // Only flag stale if the proxy response itself is old (> 45s) OR vehicle is driving with frozen GPS (> 45s)
+            const fetchedMs = data.fetchedAt ? new Date(data.fetchedAt).getTime() : Date.now();
+            const gpsMs = data.updatedAt ? new Date(data.updatedAt).getTime() : fetchedMs;
+            const isProxyStale = !Number.isNaN(fetchedMs) && (Date.now() - fetchedMs > STALE_GPS_THRESHOLD_MS);
+            const isMovingGpsFrozen = data.isDriving === true && !Number.isNaN(gpsMs) && (Date.now() - gpsMs > STALE_GPS_THRESHOLD_MS);
+            const isStale = isProxyStale || isMovingGpsFrozen;
 
             // Check tight Finale proximity (within 45m of 5720 Addison Rd AND parked/stopped)
             const distToFinish = getDistanceMeters(data.latitude, data.longitude, END_LOCATION.lat, END_LOCATION.lng);
