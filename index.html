@@ -401,7 +401,7 @@
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-2">
           <h3 class="font-bold text-sky-300 uppercase tracking-wider text-xs">3. Public CivicPlus Website Iframe Embed Code</h3>
           <textarea id="embed-code-box" readonly rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 font-mono text-[11px] text-emerald-300"><div style="width:100%;max-width:1200px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
-  <iframe src="https://sppdnews.github.io/seat-pleasant-santa-tracker/" width="100%" height="700" style="border:0;display:block;" allow="autoplay; fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
+  <iframe src="https://sppdnews.github.io/seat-pleasant-santa-tracker/" width="100%" height="720" style="border:0;display:block;" allow="fullscreen" loading="lazy" title="SPPD Santa Run Tracker"></iframe>
 </div></textarea>
         </div>
       </div>
@@ -521,6 +521,13 @@
       bearing: -12,
       antialias: true
     });
+
+    // Force MapLibre to fill 100% of the container when embedded inside CivicPlus iframes
+    map.on('load', () => map.resize());
+    window.addEventListener('load', () => map.resize());
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
+    }
 
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
 
