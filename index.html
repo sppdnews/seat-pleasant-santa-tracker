@@ -314,14 +314,23 @@
       </div>
     </div>
 
-    <!-- CLEAN BOTTOM STATUS BAR + SPPD RECRUITMENT & INSTAGRAM LINKS -->
+    <!-- CLEAN BOTTOM STATUS BAR + CURRENT STREET BOX + SPPD LINKS -->
     <div id="bottom-status-bar" class="pointer-events-auto bg-slate-950/95 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5 sm:gap-2.5">
       
-      <!-- Live Status Readout -->
-      <div class="flex items-center gap-2.5 sm:gap-3">
-        <div id="status-dot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0"></div>
-        <div id="status-headline" aria-live="polite" class="text-sm sm:text-base font-extrabold text-white tracking-wide">
-          Status: At North Pole
+      <!-- Live Status Readout & Current Street Box -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 min-w-0">
+        <div class="flex items-center gap-2">
+          <div id="status-dot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-red-500 animate-pulse shadow-[0_0_12px_#ef4444] shrink-0"></div>
+          <div id="status-headline" aria-live="polite" class="text-xs sm:text-base font-extrabold text-white tracking-wide whitespace-nowrap">
+            Status: At North Pole
+          </div>
+        </div>
+
+        <!-- CURRENT STREET BOX (Appears automatically when Santa is live) -->
+        <div id="current-street-box" class="hidden flex items-center gap-1.5 px-2.5 py-0.5 sm:py-1 rounded-xl bg-sky-950/90 border border-sky-400/50 shadow-inner max-w-full">
+          <span class="text-xs shrink-0">🛣️</span>
+          <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-sky-300 shrink-0">Street:</span>
+          <span id="current-street-name" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate">Locating...</span>
         </div>
       </div>
 
@@ -506,7 +515,6 @@
 
     const isMobileScreen = window.innerWidth < 640;
     let is3DTilted = !reduceMotion;
-    let isMapStyleReady = false;
     let pendingTrailCoords = [];
     let liveBreadcrumbHistory = [];
     let autoFollowSanta = true;
@@ -523,7 +531,10 @@
     });
 
     // Force MapLibre to fill 100% of the container when embedded inside CivicPlus iframes
-    map.on('load', () => map.resize());
+    map.on('load', () => {
+      map.resize();
+      ensureSantaTrailLayers();
+    });
     window.addEventListener('load', () => map.resize());
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => map.resize()).observe(document.getElementById('map'));
@@ -590,6 +601,8 @@
     }
 
     function ensureSantaTrailLayers() {
+      if (!map.isStyleLoaded()) return false;
+
       if (!map.getSource('santa-trail')) {
         map.addSource('santa-trail', {
           type: 'geojson',
@@ -612,8 +625,8 @@
           },
           paint: {
             'line-color': '#f59e0b',
-            'line-width': 14,
-            'line-opacity': 0.45,
+            'line-width': 16,
+            'line-opacity': 0.5,
             'line-blur': 4
           }
         });
@@ -631,7 +644,7 @@
           },
           paint: {
             'line-color': '#fde047',
-            'line-width': 5,
+            'line-width': 5.5,
             'line-opacity': 1
           }
         });
@@ -648,10 +661,11 @@
             'circle-color': '#fde047',
             'circle-stroke-width': 3,
             'circle-stroke-color': '#f59e0b',
-            'circle-opacity': 0.9
+            'circle-opacity': 0.95
           }
         });
       }
+      return true;
     }
 
     map.on('style.load', () => {
@@ -719,7 +733,6 @@
         }
 
         ensureSantaTrailLayers();
-        isMapStyleReady = true;
       }
     });
 
@@ -749,9 +762,12 @@
       liveBreadcrumbHistory.forEach(pushUniquePoint);
 
       pendingTrailCoords = merged;
-      if (!isMapStyleReady) return;
 
-      ensureSantaTrailLayers();
+      if (!ensureSantaTrailLayers()) {
+        map.once('idle', () => mergeAndRenderTrail([], currentLng, currentLat));
+        return;
+      }
+
       const src = map.getSource('santa-trail');
       if (src) {
         src.setData({
@@ -764,7 +780,6 @@
     function clearSantaTrail() {
       liveBreadcrumbHistory = [];
       pendingTrailCoords = [];
-      if (!isMapStyleReady) return;
       const src = map.getSource('santa-trail');
       if (src) {
         src.setData({
@@ -791,7 +806,78 @@
     }
 
     // =========================================================================
-    // 5. STARTING LOCATION (6011 ADDISON RD) & ENDING LOCATION (5720 ADDISON RD)
+    // 5. CURRENT STREET DETECTION (Instant MapLibre Vector Lookup + Geocode Fallback)
+    // =========================================================================
+    let lastGeocodedLat = null;
+    let lastGeocodedLng = null;
+    let lastGeocodeTimestamp = 0;
+
+    function detectStreetFromLoadedMap(lng, lat) {
+      if (!map.isStyleLoaded()) return null;
+      try {
+        const pt = map.project([lng, lat]);
+        const bbox = [
+          [pt.x - 28, pt.y - 28],
+          [pt.x + 28, pt.y + 28]
+        ];
+        const features = map.queryRenderedFeatures(bbox);
+        for (const f of features) {
+          const srcLayer = (f.sourceLayer || '').toLowerCase();
+          const layerId = (f.layer?.id || '').toLowerCase();
+          if (srcLayer.includes('transportation') || layerId.includes('road') || layerId.includes('street') || layerId.includes('highway')) {
+            const name = f.properties?.name || f.properties?.['name:en'] || f.properties?.ref;
+            if (name && typeof name === 'string' && name.trim().length > 1) {
+              return name.trim();
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function updateCurrentStreet(lat, lng) {
+      const streetEl = document.getElementById('current-street-name');
+      if (!streetEl) return;
+
+      // 1. Try instant 0ms lookup from MapLibre's loaded vector street network
+      const localStreet = detectStreetFromLoadedMap(lng, lat);
+      if (localStreet) {
+        streetEl.textContent = localStreet;
+        lastGeocodedLat = lat;
+        lastGeocodedLng = lng;
+        return;
+      }
+
+      // 2. Fallback to reverse-geocoding if zoomed out or street label isn't rendered yet (max once per 12s)
+      const now = Date.now();
+      const movedDist = (lastGeocodedLat !== null && lastGeocodedLng !== null)
+        ? getDistanceMeters(lat, lng, lastGeocodedLat, lastGeocodedLng)
+        : 999;
+
+      if (now - lastGeocodeTimestamp < 12000 && movedDist < 35) return;
+      lastGeocodeTimestamp = now;
+      lastGeocodedLat = lat;
+      lastGeocodedLng = lng;
+
+      try {
+        const res = await fetch(`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/reverseGeocode?location=${lng},${lat}&f=json`);
+        const data = await res.json();
+        const addr = data?.address;
+        if (addr) {
+          const streetOnly = addr.StreetName
+            ? `${addr.StreetName}${addr.Addr_type ? '' : ''}`
+            : (addr.ShortLabel || addr.Address || '').replace(/^\d+\s+/, '');
+          if (streetOnly) {
+            streetEl.textContent = streetOnly;
+          }
+        }
+      } catch (err) {
+        console.warn('Street lookup skipped:', err);
+      }
+    }
+
+    // =========================================================================
+    // 6. STARTING LOCATION (6011 ADDISON RD) & ENDING LOCATION (5720 ADDISON RD)
     // =========================================================================
     const startEl = document.createElement('div');
     startEl.innerHTML = `
@@ -870,7 +956,7 @@
     verifyStartAndEndRooftops();
 
     // =========================================================================
-    // 6. FESTIVE WINTER WONDERLAND VILLAGE PROPS
+    // 7. FESTIVE WINTER WONDERLAND VILLAGE PROPS
     // =========================================================================
     const decorMarkers = [];
     const winterProps = [
@@ -913,7 +999,7 @@
     }
 
     // =========================================================================
-    // 7. GEOGRAPHIC HAVERSINE DISTANCE & FINALE CONFETTI BURST
+    // 8. GEOGRAPHIC HAVERSINE DISTANCE & FINALE CONFETTI BURST
     // =========================================================================
     function getDistanceMeters(lat1, lng1, lat2, lng2) {
       const R = 6371000;
@@ -982,7 +1068,7 @@
     }
 
     // =========================================================================
-    // 8. LIVE GEOTAB GPS, HEADING ROTATION, AUTO-FOLLOW, FINALE & STALE FALLBACK
+    // 9. LIVE GEOTAB GPS, HEADING ROTATION, AUTO-FOLLOW, FINALE & STALE FALLBACK
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
@@ -1031,10 +1117,12 @@
       const headline = document.getElementById('status-headline');
       const followBtn = document.getElementById('btn-follow');
       const spottedCard = document.getElementById('santa-spotted-card');
+      const streetBox = document.getElementById('current-street-box');
 
       if (mode === 'live' || mode === 'finale' || mode === 'stale') {
         minimap.classList.add('hidden');
         followBtn.classList.remove('hidden');
+        streetBox.classList.remove('hidden');
         if (!santaSpottedDismissed) {
           spottedCard.classList.remove('hidden');
         }
@@ -1042,6 +1130,7 @@
         minimap.classList.remove('hidden');
         followBtn.classList.add('hidden');
         spottedCard.classList.add('hidden');
+        streetBox.classList.add('hidden');
       }
 
       if (manualStatusOverride) {
@@ -1051,10 +1140,11 @@
 
       if (mode === 'finale') {
         dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-400 animate-ping shadow-[0_0_14px_#fbbf24] shrink-0';
-        headline.textContent = '🎉 Santa Has Arrived at the Activity Center (5720 Addison Rd)!';
+        headline.textContent = '🎉 Arrived at Activity Center!';
+        document.getElementById('current-street-name').textContent = '5720 Addison Rd';
       } else if (mode === 'stale') {
         dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_12px_#fbbf24] shrink-0';
-        headline.textContent = 'Status: Reconnecting to Sleigh Radar...';
+        headline.textContent = 'Status: Reconnecting...';
       } else if (mode === 'live') {
         dot.className = 'w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_12px_#34d399] shrink-0';
         headline.textContent = 'Status: Live in Seat Pleasant!';
@@ -1151,6 +1241,9 @@
 
             glideMarkerToLiveGPS(data.latitude, data.longitude, data.bearing, 3800);
             mergeAndRenderTrail(data.trail, data.longitude, data.latitude);
+            if (!isAtFinale) {
+              updateCurrentStreet(data.latitude, data.longitude);
+            }
           } else if (data && data.error) {
             if (liveSantaMarker) {
               setLiveUIState('stale');
@@ -1222,7 +1315,7 @@
     startGeotabPolling(PROXY_WORKER_URL, DEFAULT_DEVICE_ID);
 
     // =========================================================================
-    // 9. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
+    // 10. EVENT COUNTDOWN TIMER (December 23, 2026 @ 6:00 PM)
     // =========================================================================
     const EVENT_TARGET = new Date('2026-12-23T18:00:00-05:00').getTime();
 
@@ -1243,7 +1336,7 @@
     setInterval(updateCountdown, 1000);
 
     // =========================================================================
-    // 10. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
+    // 11. ACCESSIBLE WINTER WONDERLAND SNOWFALL CANVAS
     // =========================================================================
     const snowCanvas = document.getElementById('snow-canvas');
     const snowCtx = snowCanvas.getContext('2d');
