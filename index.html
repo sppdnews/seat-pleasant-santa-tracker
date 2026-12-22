@@ -40,7 +40,7 @@
     }
 
     .maplibregl-ctrl-top-right {
-      top: 146px !important;
+      top: 178px !important;
       right: 8px !important;
       z-index: 950 !important;
     }
@@ -171,15 +171,15 @@
   <div class="fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
     
     <!-- CARD 1: Header Bar -->
-    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex items-center justify-between gap-2">
+    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <img
           src="sppd-logo-santa.jpg"
           alt="Seat Pleasant Police Department Santa Patch"
-          class="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
+          class="w-9 h-9 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
         />
         <div class="min-w-0">
-          <h1 class="font-christmas text-base sm:text-3xl text-white tracking-wide leading-tight truncate">
+          <h1 class="font-christmas text-lg sm:text-3xl text-white tracking-wide leading-tight truncate">
             SPPD Santa Run Tracker
           </h1>
           <div class="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-300 mt-0.5">
@@ -190,7 +190,7 @@
       </div>
 
       <!-- Action Toggles + Auto-Follow + Staff Button -->
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+      <div class="flex flex-wrap items-center justify-start sm:justify-end gap-1 sm:gap-1.5 shrink-0">
         <button id="btn-follow" onclick="toggleAutoFollow()" aria-pressed="true" class="hidden px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-500/30 hover:bg-amber-500/45 text-amber-200 border border-amber-400/60 transition whitespace-nowrap">
           🎯 Follow: On
         </button>
@@ -684,17 +684,18 @@
         }
       };
 
-      if (Array.isArray(serverTrail)) {
-        serverTrail.forEach(pushUniquePoint);
-      }
-
       if (typeof currentLng === 'number' && typeof currentLat === 'number') {
         const lastLive = liveBreadcrumbHistory[liveBreadcrumbHistory.length - 1];
         if (!lastLive || Math.abs(lastLive[0] - currentLng) > 0.00001 || Math.abs(lastLive[1] - currentLat) > 0.00001) {
           liveBreadcrumbHistory.push([currentLng, currentLat]);
         }
       }
-      liveBreadcrumbHistory.forEach(pushUniquePoint);
+
+      if (Array.isArray(serverTrail) && serverTrail.length >= 2) {
+        serverTrail.forEach(pushUniquePoint);
+      } else {
+        liveBreadcrumbHistory.forEach(pushUniquePoint);
+      }
 
       pendingTrailCoords = merged;
 
