@@ -316,13 +316,13 @@
       <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
         <!-- Geotab Live Feed Section -->
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-4 space-y-3">
-          <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. Local Preview Override (Unit 2505 — b5C1)</h3>
+          <h3 class="font-bold text-emerald-300 uppercase tracking-wider text-xs">1. Local Preview Override (Device ID: b1C)</h3>
           <p class="text-xs text-slate-300">
-            Test Unit 2505's live Geotab marker and visited route trail in your browser, or flip <code class="text-amber-300">EVENT_LIVE = true</code> in Cloudflare to go live for all public visitors.
+            Test the live Geotab marker and visited route trail in your browser, or flip <code class="text-amber-300">EVENT_LIVE = true</code> in Cloudflare to go live for all public visitors.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="input-geotab-url" type="text" value="https://sppd-santa-proxy.sppdnews.workers.dev" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-            <input id="input-geotab-device" type="text" value="b5C1" placeholder="Device ID (b5C1)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+            <input id="input-geotab-device" type="text" value="b1C" placeholder="Device ID (b1C)" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="saveGeotabSettings()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">
@@ -361,7 +361,7 @@
 
   <script>
     // =========================================================================
-    // CONNECTED CLOUDFLARE WORKER PROXY FOR UNIT 2505 (DeviceId: b5C1)
+    // CONNECTED CLOUDFLARE WORKER PROXY (DeviceId: b1C)
     // =========================================================================
     const PROXY_WORKER_URL = "https://sppd-santa-proxy.sppdnews.workers.dev";
     const DEFAULT_DEVICE_ID = "b1C";
@@ -1048,7 +1048,10 @@
         if (currentGen !== pollGeneration) return;
         try {
           const cleanBase = proxyUrl.replace(/\/+$/, '');
-          const url = deviceId ? `${cleanBase}?deviceId=${encodeURIComponent(deviceId)}` : cleanBase;
+          const params = new URLSearchParams();
+          if (deviceId) params.set('deviceId', deviceId);
+          if (isStaffPreviewActive) params.set('preview', '1');
+          const url = `${cleanBase}?${params.toString()}`;
           const res = await fetch(url, { cache: 'no-store' });
           const data = await res.json();
           if (currentGen !== pollGeneration) return;
