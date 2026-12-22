@@ -40,7 +40,7 @@
     }
 
     .maplibregl-ctrl-top-right {
-      top: 186px !important;
+      top: 146px !important;
       right: 8px !important;
       z-index: 950 !important;
     }
@@ -57,26 +57,6 @@
       overflow: hidden;
     }
     .maplibregl-ctrl-group button span {
-      filter: invert(1);
-    }
-
-    /* Dark compact styling for MapLibre attribution */
-    .maplibregl-ctrl-bottom-left,
-    .maplibregl-ctrl-bottom-right {
-      z-index: 850 !important;
-    }
-    .maplibregl-ctrl-attrib {
-      background: rgba(2, 6, 23, 0.72) !important;
-      color: #94a3b8 !important;
-      font-size: 10px !important;
-      border-radius: 8px !important;
-      margin: 4px !important;
-    }
-    .maplibregl-ctrl-attrib a {
-      color: #7dd3fc !important;
-    }
-    .maplibregl-ctrl-attrib-button {
-      background-color: rgba(15, 23, 42, 0.85) !important;
       filter: invert(1);
     }
 
@@ -188,18 +168,18 @@
   <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
   <!-- TOP OVERLAY: Separate Header Card & Countdown Bar -->
-  <div class="fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-1.5 sm:gap-2">
+  <div class="fixed top-2 left-2 right-2 sm:top-3 sm:left-3 sm:right-3 z-[900] pointer-events-none max-w-6xl mx-auto flex flex-col gap-2">
     
-    <!-- CARD 1: Header Bar (Stacks cleanly on mobile so title never clips) -->
-    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+    <!-- CARD 1: Header Bar -->
+    <div class="pointer-events-auto bg-slate-950/90 backdrop-blur-md border border-sky-300/40 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <img
           src="sppd-logo-santa.jpg"
           alt="Seat Pleasant Police Department Santa Patch"
           class="w-10 h-10 sm:w-14 sm:h-14 object-contain shrink-0 drop-shadow-[0_4px_12px_rgba(0,0,0,0.75)]"
         />
-        <div class="min-w-0 flex-1">
-          <h1 class="font-christmas text-lg sm:text-3xl text-white tracking-wide leading-tight truncate">
+        <div class="min-w-0">
+          <h1 class="font-christmas text-base sm:text-3xl text-white tracking-wide leading-tight truncate">
             SPPD Santa Run Tracker
           </h1>
           <div class="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-sky-300 mt-0.5">
@@ -210,7 +190,7 @@
       </div>
 
       <!-- Action Toggles + Auto-Follow + Staff Button -->
-      <div class="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 border-t border-slate-800/80 pt-1.5 sm:border-0 sm:pt-0 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button id="btn-follow" onclick="toggleAutoFollow()" aria-pressed="true" class="hidden px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold bg-amber-500/30 hover:bg-amber-500/45 text-amber-200 border border-amber-400/60 transition whitespace-nowrap">
           🎯 Follow: On
         </button>
@@ -230,13 +210,13 @@
     </div>
 
     <!-- CARD 2: Standalone Event Countdown Bar -->
-    <div class="pointer-events-auto self-stretch sm:self-end bg-slate-950/90 backdrop-blur-md border border-sky-300/35 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center justify-between sm:justify-end gap-2 sm:gap-3" aria-label="Event Countdown">
-      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
-        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-sky-300 font-extrabold shrink-0">Launch</span>
+    <div class="pointer-events-auto self-stretch sm:self-end bg-slate-950/90 backdrop-blur-md border border-sky-300/35 rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 shadow-xl flex items-center justify-between sm:justify-end gap-3" aria-label="Event Countdown">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <span class="text-[10px] sm:text-xs uppercase tracking-wider text-sky-300 font-extrabold">Launch</span>
         <span class="text-slate-600">&bull;</span>
-        <span class="text-[11px] sm:text-xs text-slate-200 font-semibold truncate">Dec 22 at 6:00 PM</span>
+        <span class="text-[11px] sm:text-xs text-slate-200 font-semibold">Dec 22 at 6:00 PM</span>
       </div>
-      <div class="flex items-center gap-1 sm:gap-1.5 text-center font-mono shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 text-center font-mono">
         <div class="bg-slate-900 px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded border border-slate-700 flex items-baseline gap-0.5">
           <span id="cd-days" class="text-xs sm:text-sm font-extrabold text-amber-400">00</span>
           <span class="text-[9px] uppercase text-slate-400">d</span>
@@ -362,6 +342,9 @@
             <button onclick="applyCustomStatus()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs">
               Update Status
             </button>
+            <button onclick="clearCustomStatus()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs">
+              Clear
+            </button>
           </div>
         </div>
 
@@ -421,12 +404,20 @@
     // =========================================================================
     let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let snowEnabled = !reduceMotion;
+    let snowAnimFrame = null;
 
     function syncMotionUI() {
       const btn = document.getElementById('btn-motion');
       if (reduceMotion) {
         document.body.classList.add('reduce-motion');
         snowEnabled = false;
+        if (snowAnimFrame) {
+          cancelAnimationFrame(snowAnimFrame);
+          snowAnimFrame = null;
+        }
+        if (typeof snowCtx !== 'undefined' && snowCanvas) {
+          snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        }
         if (btn) {
           btn.textContent = '✨ Motion: Off';
           btn.setAttribute('aria-pressed', 'true');
@@ -434,6 +425,9 @@
       } else {
         document.body.classList.remove('reduce-motion');
         snowEnabled = true;
+        if (typeof startSnowLoop === 'function') {
+          startSnowLoop();
+        }
         if (btn) {
           btn.textContent = '✨ Motion: On';
           btn.setAttribute('aria-pressed', 'false');
@@ -470,11 +464,8 @@
       zoom: isMobileScreen ? 14.5 : 15.3,
       pitch: is3DTilted ? 42 : 0,
       bearing: -12,
-      antialias: true,
-      attributionControl: false
+      antialias: true
     });
-
-    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
 
     map.on('load', () => {
       map.resize();
@@ -708,7 +699,7 @@
       pendingTrailCoords = merged;
 
       if (!ensureSantaTrailLayers()) {
-        map.once('idle', () => mergeAndRenderTrail(serverTrail, currentLng, currentLat));
+        map.once('idle', () => mergeAndRenderTrail([], currentLng, currentLat));
         return;
       }
 
@@ -926,6 +917,8 @@
     let liveGlideFrame = null;
     let geotabPollTimer = null;
     let pollGeneration = 0;
+    let lastProcessedGpsMs = 0;
+    let lastUiMode = 'staging';
     let isStaffPreviewActive = false;
     let manualStatusOverride = null;
 
@@ -964,6 +957,7 @@
     }
 
     function setLiveUIState(mode) {
+      lastUiMode = mode;
       const dot = document.getElementById('status-dot');
       const headline = document.getElementById('status-headline');
       const followBtn = document.getElementById('btn-follow');
@@ -1044,10 +1038,11 @@
 
     function startGeotabPolling(proxyUrl, deviceId) {
       if (geotabPollTimer) {
-        clearInterval(geotabPollTimer);
+        clearTimeout(geotabPollTimer);
         geotabPollTimer = null;
       }
       const currentGen = ++pollGeneration;
+      lastProcessedGpsMs = 0;
 
       const fetchGeotabLocation = async () => {
         if (currentGen !== pollGeneration) return;
@@ -1062,10 +1057,20 @@
           const shouldBeLive = hasCoords && (data.active === true || isStaffPreviewActive);
 
           if (shouldBeLive) {
-            const fetchedMs = data.fetchedAt ? new Date(data.fetchedAt).getTime() : Date.now();
-            const gpsMs = data.updatedAt ? new Date(data.updatedAt).getTime() : fetchedMs;
-            const isProxyStale = !Number.isNaN(fetchedMs) && (Date.now() - fetchedMs > STALE_GPS_THRESHOLD_MS);
-            const isMovingGpsFrozen = data.isDriving === true && !Number.isNaN(gpsMs) && (Date.now() - gpsMs > STALE_GPS_THRESHOLD_MS);
+            const fetchedMs = data.fetchedAt ? Date.parse(data.fetchedAt) : NaN;
+            const gpsMs = data.updatedAt ? Date.parse(data.updatedAt) : fetchedMs;
+
+            // Ignore out-of-order GPS responses older than the latest processed fix
+            if (!Number.isNaN(gpsMs) && gpsMs < lastProcessedGpsMs) {
+              return;
+            }
+            if (!Number.isNaN(gpsMs)) {
+              lastProcessedGpsMs = gpsMs;
+            }
+
+            // Treat missing or invalid timestamps as stale
+            const isProxyStale = Number.isNaN(fetchedMs) || (Date.now() - fetchedMs > STALE_GPS_THRESHOLD_MS);
+            const isMovingGpsFrozen = data.isDriving === true && (Number.isNaN(gpsMs) || (Date.now() - gpsMs > STALE_GPS_THRESHOLD_MS));
             const isStale = isProxyStale || isMovingGpsFrozen;
 
             if (isStale) {
@@ -1086,6 +1091,7 @@
               liveSantaMarker.remove();
               liveSantaMarker = null;
             }
+            lastProcessedGpsMs = 0;
             clearSantaTrail();
             setLiveUIState('staging');
           }
@@ -1094,16 +1100,20 @@
           if (liveSantaMarker) {
             setLiveUIState('stale');
           }
+        } finally {
+          if (currentGen === pollGeneration) {
+            geotabPollTimer = setTimeout(fetchGeotabLocation, 4000);
+          }
         }
       };
 
       fetchGeotabLocation();
-      geotabPollTimer = setInterval(fetchGeotabLocation, 4000);
     }
 
     function saveGeotabSettings() {
       const proxyUrl = document.getElementById('input-geotab-url').value.trim() || PROXY_WORKER_URL;
       const deviceId = document.getElementById('input-geotab-device').value.trim() || DEFAULT_DEVICE_ID;
+      manualStatusOverride = null;
       isStaffPreviewActive = true;
       autoFollowSanta = true;
       setAutoFollow(true);
@@ -1114,9 +1124,10 @@
     function stopGeotabPolling() {
       isStaffPreviewActive = false;
       manualStatusOverride = null;
+      lastProcessedGpsMs = 0;
       pollGeneration++;
       if (geotabPollTimer) {
-        clearInterval(geotabPollTimer);
+        clearTimeout(geotabPollTimer);
         geotabPollTimer = null;
       }
       if (liveGlideFrame) cancelAnimationFrame(liveGlideFrame);
@@ -1136,6 +1147,13 @@
         document.getElementById('status-headline').textContent = text;
         toggleSetupModal();
       }
+    }
+
+    function clearCustomStatus() {
+      manualStatusOverride = null;
+      document.getElementById('input-custom-status').value = '';
+      setLiveUIState(lastUiMode);
+      toggleSetupModal();
     }
 
     function toggleSetupModal() {
@@ -1189,26 +1207,34 @@
     }));
 
     function renderSnow() {
-      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-      if (snowEnabled && !reduceMotion) {
-        snowCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-        snowCtx.beginPath();
-        flakes.forEach(f => {
-          snowCtx.moveTo(f.x, f.y);
-          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          f.y += f.speedY;
-          f.x += f.speedX;
-          if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
-          if (f.x > snowCanvas.width) f.x = 0;
-          if (f.x < 0) f.x = snowCanvas.width;
-        });
-        snowCtx.fill();
+      if (!snowEnabled || reduceMotion) {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        snowAnimFrame = null;
+        return;
       }
-      requestAnimationFrame(renderSnow);
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      snowCtx.beginPath();
+      flakes.forEach(f => {
+        snowCtx.moveTo(f.x, f.y);
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.speedY;
+        f.x += f.speedX;
+        if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * window.innerWidth; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      });
+      snowCtx.fill();
+      snowAnimFrame = requestAnimationFrame(renderSnow);
+    }
+
+    function startSnowLoop() {
+      if (snowEnabled && !reduceMotion && !snowAnimFrame) {
+        snowAnimFrame = requestAnimationFrame(renderSnow);
+      }
     }
 
     syncMotionUI();
-    renderSnow();
   </script>
 </body>
 </html>
