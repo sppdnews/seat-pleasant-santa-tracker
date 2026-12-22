@@ -111,7 +111,7 @@
     .sleigh-float { animation: sleighFloat 2.2s ease-in-out infinite; }
 
     .santa-heading-rotator {
-      transition: transform 0.8s ease-out;
+      transition: transform 0.6s ease-out;
       will-change: transform;
     }
 
@@ -912,7 +912,7 @@
     }
 
     // =========================================================================
-    // 8. LIVE GEOTAB GPS, HEADING ROTATION, AUTO-FOLLOW & STALE FALLBACK
+    // 8. LIVE GEOTAB GPS, UPRIGHT HEADING, AUTO-FOLLOW & STALE FALLBACK
     // =========================================================================
     let liveSantaMarker = null;
     let liveGlideFrame = null;
@@ -950,10 +950,16 @@
       if (!liveSantaMarker) return;
       const rotator = liveSantaMarker.getElement().querySelector('.santa-heading-rotator');
       if (!rotator) return;
+
       if (typeof bearing === 'number' && bearing >= 0 && bearing <= 360) {
-        rotator.style.transform = `rotate(${bearing - 90}deg)`;
+        // Flip horizontally when driving east so emojis stay upright
+        const goingEast = bearing > 0 && bearing < 180;
+        const tilt = goingEast ? (bearing - 90) * 0.25 : (270 - bearing) * 0.25;
+        rotator.style.transform = goingEast
+          ? `scaleX(-1) rotate(${-tilt}deg)`
+          : `scaleX(1) rotate(${tilt}deg)`;
       } else {
-        rotator.style.transform = 'rotate(0deg)';
+        rotator.style.transform = 'scaleX(1) rotate(0deg)';
       }
     }
 
